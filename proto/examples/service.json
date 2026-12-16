@@ -1,0 +1,26 @@
+{
+  "openapi": "3.1.1",
+  "info": {"title": "Scenario fixture", "version": "1.0.0"},
+  "paths": {
+    "/scenarios/{scenario_id}": {
+      "get": {
+        "operationId": "getScenario", "x-apifit-id": "lookup_scenario",
+        "parameters": [
+          {"in": "path", "name": "scenario_id", "required": true, "schema": {"type": "string", "minLength": 1}},
+          {"in": "query", "name": "include_steps", "schema": {"type": "boolean"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Scenario summary",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Summary"}}}
+          }
+        }
+      }
+    }
+  },
+  "components": {"schemas": {"Summary": {
+    "type": "object",
+    "properties": {"scenario_id": {"type": "string"}, "title": {"type": "string", "x-apifit-key": "display_name"}},
+    "required": ["scenario_id", "title"], "additionalProperties": false
+  }}}
+}

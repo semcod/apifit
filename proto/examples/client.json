@@ -1,0 +1,16 @@
+{
+  "tools": [{
+    "name": "lookupScenario",
+    "annotations": {"readOnlyHint": true},
+    "inputSchema": {
+      "type": "object",
+      "properties": {"scenarioId": {"type": "string"}, "includeSteps": {"type": "boolean"}},
+      "required": ["scenarioId"], "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {"scenarioId": {"type": "string"}, "displayName": {"type": "string"}},
+      "required": ["scenarioId", "displayName"], "additionalProperties": false
+    }
+  }]
+}

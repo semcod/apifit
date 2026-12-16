@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "apifit"
+version = "0.1.0"
+description = "Match API operations and adapt JSON messages across OpenAPI, MCP and WellManifest"
+readme = "docs/information/apifit.md"
+requires-python = ">=3.11"
+dependencies = ["jsonschema>=4.21,<5"]
+classifiers = ["Development Status :: 3 - Alpha", "Programming Language :: Python :: 3"]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.12,<2"]
+test = ["pytest>=8", "mcp>=1.12,<2"]
+
+[project.scripts]
+apifit = "apifit.__main__:main"
+
+[tool.setuptools]
+package-dir = {"" = "proto"}
+packages = ["apifit"]
+
+[tool.pytest.ini_options]
+pythonpath = ["proto"]
+testpaths = ["proto/tests"]
+addopts = "-p wellmanifest_governance"
+
+[tool.wellmanifest]
+standard = "0.20.176"
+revision = "fbb3607dee7f8048f9b960e6d38a3d64dfb49949"
+gate = "project/governance-check.sh"
+
+[tool.ruff]
+line-length = 108
+
+[tool.setuptools.data-files]
+"share/apifit/examples" = ["proto/examples/*.json"]
