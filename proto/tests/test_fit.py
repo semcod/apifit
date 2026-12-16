@@ -1,6 +1,7 @@
 """Contract tests for the public examples, safety boundaries and CLI."""
 
 import json
+import os
 import subprocess
 import sys
 from copy import deepcopy
@@ -207,7 +208,17 @@ def test_cli_and_duplicate_keys():
     ]
 
     def run(text):
-        result = subprocess.run(cmd, input=text, capture_output=True, text=True, timeout=15, check=False)
+        # Pytest's pythonpath setting only affects the parent interpreter.
+        result = subprocess.run(
+            cmd,
+            input=text,
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+            env={**os.environ, "PYTHONPATH": str(EX.parent)},
+        )
+        assert result.returncode in (0, 2), result.stderr
         return result.returncode, json.loads(result.stdout)
 
     assert run(json.dumps(doc("request")))[0] == 0
@@ -242,7 +253,6 @@ def test_flat_hints_and_conflicting_alias():
 
 def test_native_mcp_stdio():
     import asyncio
-    import os
 
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client

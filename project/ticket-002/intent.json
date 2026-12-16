@@ -1,0 +1,78 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-002",
+  "summary": "Run the CLI test against the current checkout in isolated CI",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "regression"
+  },
+  "allowedPaths": [
+    "project/ticket-002/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/tests/test_fit.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "ba1d1450a406388178a86662e9a36e5cef39adc5",
+    "targetBranch": "main",
+    "outcome": "Run the CLI test against the current checkout in isolated CI",
+    "nonGoals": [
+      "No runtime, dependency, packaging or verification policy changes."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Set the child interpreter import path to this checkout's proto directory in the CLI test. Check exit status before decoding its JSON.",
+      "components": [
+        {
+          "name": "apifit-tests",
+          "paths": [
+            "proto/tests/test_fit.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the child environment and exit status check in the CLI test."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src:. python -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance"
+        ],
+        "evidence": "CLI accepts valid requests and rejects duplicate keys in the child process."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=src:. python -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance"
+        ],
+        "evidence": "All 31 tests pass without an installed distribution in the worker image."
+      }
+    ]
+  }
+}
