@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from . import Incompatible, fit
+from . import Incompatible, ask, fit
 from .version_probe import probe
 
 
@@ -24,7 +24,7 @@ def _load(name):
         return json.load(file, object_pairs_hook=_unique)
 
 
-def serve():
+def serve(commands=False):
     """Expose the same offline operation via the optional MCP SDK."""
     from mcp.server.fastmcp import FastMCP
     from mcp.types import ToolAnnotations
@@ -47,28 +47,98 @@ def serve():
         """Validate one message and prepare a request without performing I/O."""
         return fit(source, target, operation, payload, via=via, reply=reply, mode=mode)
 
+    if commands:
+
+        @server.tool(
+            annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False),
+            structured_output=True,
+        )
+        def apifit_ask(prompt: str) -> dict[str, Any]:
+            """Preview a built-in Polish or English command. Never execute it."""
+            return ask(prompt)
+
     server.run(transport="stdio")
 
 
-def main():
-    """Handle a file-based fit or start the stdio MCP server."""
+def _ask_input(args):
+    """Read one bounded line and at most one optional host profile."""
+    if args.registry == "-" and args.prompt == "-":
+        raise Incompatible("multiple_stdin")
+    prompt = args.prompt
+    if prompt == "-":
+        line = sys.stdin.readline(514)
+        if len(line) > 513 or sys.stdin.read(1):
+            raise Incompatible("invalid_prompt")
+        prompt = line.removesuffix("\n")
+    registry = _load(args.registry) if args.registry is not None else None
+    if args.registry is not None and not isinstance(registry, dict):
+        raise Incompatible("invalid_contract")
+    return prompt, registry
+
+
+def _ask(args):
+    """Keep shell output copyable and errors off the shell stream."""
+    try:
+        prompt, registry = _ask_input(args)
+        result = ask(prompt, registry)
+        print(json.dumps(result, ensure_ascii=False) if args.json else result["shell"])
+        return 0
+    except Incompatible as exc:
+        code = exc.code
+    except (OSError, ValueError, RecursionError):
+        code = "invalid_document"
+    if args.json:
+        print(json.dumps({"schema": "apifit/error/v1", "executed": False, "error": {"code": code}}))
+    else:
+        print(f"apifit ask: {code}. See apifit ask --help", file=sys.stderr)
+    return 2
+
+
+def _arguments():
+    """Keep command discovery independent of prompt parsing."""
     parser = argparse.ArgumentParser(prog="apifit", description=__doc__)
-    facts = probe()
+    facts = {"issues": []} if sys.argv[1:2] == ["ask"] else probe()
     if facts["issues"]:
         print("apifit warning", facts["issues"], file=sys.stderr)
     parser.add_argument("--version", action="version", version=json.dumps(facts))
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("mcp")
+    mcp = commands.add_parser("mcp")
+    mcp.add_argument(
+        "--commands", action="store_true", help="Also expose the built-in apifit_ask preview tool"
+    )
+    preview = commands.add_parser(
+        "ask",
+        help="Translate a prompt into a shell preview",
+        description="Preview one POSIX command without running it. Examples: czy mam login do example.org? / show git status / pokaż ostatnie 5 commitów",
+    )
+    preview.add_argument("prompt", help="One Polish or English request, or - for stdin")
+    preview.add_argument(
+        "--registry",
+        metavar="FILE",
+        help="Use a trusted local NL-API registry or Koru snapshot instead of built-ins",
+    )
+    output = preview.add_mutually_exclusive_group()
+    output.add_argument(
+        "--json", action="store_true", help="Print the operation, argv, shell and executed=false"
+    )
+    output.add_argument("--shell", action="store_true", help="Print the POSIX command only (default)")
     command = commands.add_parser("fit")
     for arg in ("source", "target", "operation", "payload"):
         command.add_argument(arg)
     command.add_argument("--via", choices=["mcp", "uri", "http"])
     command.add_argument("--mode", choices=["adapt", "pipe"], default="adapt")
     command.add_argument("--reply")
-    args = parser.parse_args()
+    return parser, parser.parse_args()
+
+
+def main():
+    """Adapt a document, translate a prompt or start the stdio MCP server."""
+    parser, args = _arguments()
+    if args.command == "ask":
+        return _ask(args)
     if args.command == "mcp":
         try:
-            return serve()
+            return serve(args.commands)
         except ImportError:
             parser.error("Install apifit[mcp] to enable stdio")
     try:

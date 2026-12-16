@@ -1,0 +1,20 @@
+{
+  "schema": "wellmanifest.api-registry/v1",
+  "version": "1.0.0",
+  "services": [{"id": "git", "name": "Git", "protocol": "cli"}],
+  "endpoints": [
+    {
+      "id": "git.history",
+      "service": "git",
+      "protocol": "cli",
+      "title": "List commits touching a file",
+      "readOnly": true,
+      "cli": {"binary": "git", "commandTemplate": "git log --oneline -- {file}"},
+      "parameters": [{"name": "file", "type": "string", "location": "arg", "required": true}],
+      "nlIntents": [
+        {"lang": "pl", "phrases": ["pokaż historię pliku {file}"]},
+        {"lang": "en", "phrases": ["show history for {file}"]}
+      ]
+    }
+  ]
+}

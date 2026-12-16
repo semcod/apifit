@@ -116,6 +116,70 @@ Separate NL-API documents retain their existing behavior. The registry's
 no execution rights, including when that flag is false. Matching revisions
 check consistency only. Obtain the snapshot from a trusted source.
 
+## Translate natural language to CLI arguments
+
+Version 0.3.0 adds local Polish and English command previews. The CLI
+prints a single POSIX command. Nothing is executed. No model or remote
+service receives the prompt. Python callers can use `apifit.ask(prompt)`.
+
+```bash
+apifit ask "czy mam login do example.org?"
+apifit ask "pokaż ostatnich 5 commitów" --json
+apifit ask "show git status"
+apifit ask "pokaż pliki"
+apifit ask "gdzie jestem?"
+apifit ask "sprawdź lockerless"
+apifit ask "pokaż integracje koru"
+apifit ask "show koru schema"
+```
+
+The first example returns `lockerless find example.org --vault-only`.
+This previews a search of vault metadata. It cannot confirm whether an
+account exists. No secret values or credentials are needed. Do not include
+passwords or tokens in prompts. If run separately, the selected CLI uses
+its own identity, access policy and network configuration.
+
+Use `--json` for `apifit/ask/v1` with `operation`, `argv`, `shell` and
+`executed=false`. Treat the shell string as display text. A host should
+inspect the operation and argv, enforce authorization and ask for confirmation
+before execution. Never use eval. Unknown or ambiguous prompts fail with
+exit status 2. In shell mode the diagnostic goes to stderr and stdout is empty.
+Use `-` for a single line from stdin. Prompts are limited to 512 printable
+characters. Matching folds case and Polish accents and normalizes whitespace.
+A trailing question mark is treated as punctuation.
+
+### Add a trusted CLI profile
+
+A local registry replaces the built-ins for one request. The example uses
+the [NL-API registry](https://github.com/wellmanifest/nl-api-llm) schema.
+
+```bash
+apifit ask "pokaż historię pliku Moje notatki.md" --registry proto/examples/commands.json
+```
+
+The result is `git log --oneline -- 'Moje notatki.md'`. Each endpoint needs
+a unique ID, `protocol=cli`, `readOnly=true`, `cli.commandTemplate` and
+`nlIntents[].phrases`. An optional binary must agree with the first word.
+Use a fixed executable and static options. Each `{name}` occupies one whole
+word in the phrase and one whole argument in the template. The last phrase
+slot may capture multiple words. Slots require matching parameters with
+location `arg` or `flag` and type string, unsigned integer or boolean.
+An enum can further restrict values. Only use trusted, reviewed profiles.
+The declarations cannot prove a binary's behavior. Never use a template that
+passes user data to an interpreter, evaluates code or performs mutations.
+
+A fresh Koru schema also works. This example calls Koru to export the
+schema and passes it to apifit. Only registered description phrases are
+accepted. The resulting command remains a preview.
+
+```bash
+KORU_ACTIVITY_LOG=0 koru api invoke semcod --method schema | apifit ask "opisz regix" --registry -
+```
+
+Start `apifit mcp --commands` to expose `apifit_ask` alongside `apifit_match`.
+The optional tool accepts a prompt only and uses the built-ins. MCP callers
+cannot supply a local file path or a command template.
+
 ## Run the example
 
 From a checkout with Python 3.11 or newer run
