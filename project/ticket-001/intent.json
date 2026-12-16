@@ -25,5 +25,84 @@
   "stacks": [],
   "dependsOn": [],
   "conflictsWith": [],
-  "integrationTicket": null
+  "integrationTicket": null,
+  "placement": {
+    "home": "semcod",
+    "runtimeOwner": "semcod",
+    "shape": "both",
+    "adopt": [
+      "wellmanifest/new-project",
+      "wellmanifest/nl-api-llm",
+      "wellmanifest/nl-dsl-llm",
+      "wellmanifest/nl-uri-dsl-llm",
+      "wellmanifest/mcp",
+      "wellmanifest/docs"
+    ]
+  },
+  "delivery": {
+    "acceptedBaseSha": "26e8a7a16c8cb07543e5c9dd3ab505340662e36a",
+    "targetBranch": "main",
+    "outcome": "Match API contracts and translate messages between transports",
+    "nonGoals": [
+      "No endpoint execution, token transfer or PyPI upload."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 80,
+    "budgets": {
+      "maxAffectedComponents": 3,
+      "maxImplementationFiles": 15,
+      "maxPublicInterfaceChanges": 3,
+      "maxRuntimeDependencies": 2
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Use versioned, deterministic local message translation with explicit identity, schema checks and no network dispatch.",
+      "components": [
+        {
+          "name": "apifit",
+          "paths": [
+            "docs/README.md",
+            "docs/information/apifit.md",
+            "proto/apifit/**",
+            "proto/examples/**",
+            "proto/tests/**",
+            "pyproject.toml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Python library",
+        "Command line",
+        "MCP tools"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Remove the package and its offline adapter configuration."
+    },
+    "runtimeDependencies": [
+      "jsonschema",
+      "mcp"
+    ],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q proto/tests"
+        ],
+        "evidence": "Normalize OpenAPI, MCP and WellManifest bindings, match operations and translate requests and responses with validated values."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest -q proto/tests"
+        ],
+        "evidence": "Block ambiguity, incompatible inputs and unknown effects. Exercise CLI and MCP locally and build an installable Python package."
+      }
+    ]
+  }
 }

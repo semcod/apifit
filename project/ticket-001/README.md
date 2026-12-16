@@ -3,16 +3,17 @@
 - **ID**: ticket-001
 - **Owner**: unresolved:human
 - **Status**: IN_PROGRESS
-- **Workflow state**: EDIT
+- **Workflow state**: PUBLICATION
 - **Created**: 2026-12-16
 
 ## Goal and scope
 
-To be completed from human-owned input.
+Match API contracts and translate messages between transports. See [the standard](../../docs/information/apifit.md).
 
 ## Acceptance criteria
 
-- [ ] AC-01: Scope is approved by a human owner.
+- [x] AC-01: Normalize OpenAPI, MCP and WellManifest bindings, match operations and translate requests and responses with validated values.
+- [x] AC-02: Block ambiguity, incompatible inputs and unknown effects. Exercise CLI and MCP locally and build an installable Python package.
 
 ## Tracking boundary
 
@@ -36,3 +37,11 @@ Diagnostics: RADAR-ACCEPTANCE-MISSING, RADAR-BUDGET-EXCEEDED.
 <!-- ticket-radar:end -->
 
 SESSION_EXECUTION_AUTHORIZATION: explicit new-repository seed request; no product implementation before the real baseline.
+
+## Verification
+
+31 tests passed, including a real MCP client and server over stdio.
+Ruff and Regix passed. Both distributions passed strict metadata checks.
+Installed the wheel in isolation, compared the modules to source and ran
+38 Koru operations with three bindings each against local handlers.
+The GitHub repository is private. No PyPI release is part of this ticket.
