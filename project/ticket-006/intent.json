@@ -1,0 +1,104 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-006",
+  "summary": "Choose bounded data preparation operations with local D1 by default",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-006/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "VERSION",
+    "docs/README.md",
+    "docs/analysis/d1-prepare.md",
+    "docs/analysis/d1-prepare.report.json",
+    "docs/information/apifit.md",
+    "proto/apifit/__main__.py",
+    "proto/apifit/decision.py",
+    "proto/apifit/events.py",
+    "proto/apifit/operations.py",
+    "proto/apifit/prepare.py",
+    "proto/tests/test_prepare.py",
+    "pyproject.toml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "42cd8d57a1360764cd6b5225e7764062c4b3d792",
+    "targetBranch": "main",
+    "outcome": "Choose bounded data preparation operations with local D1 by default",
+    "nonGoals": [
+      "No arbitrary expressions, command execution, filesystem writes by the converter, hosted inference or PyPI upload."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 12,
+      "maxPublicInterfaceChanges": 3,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Parse limited UTF-8 records locally. Ask the loopback System One endpoint to select one compatible operation or reject. Verify its answer before transforming records. Keep ask, fit and MCP offline.",
+      "components": [
+        {
+          "name": "apifit",
+          "paths": [
+            "VERSION",
+            "docs/README.md",
+            "docs/analysis/d1-prepare.md",
+            "docs/analysis/d1-prepare.report.json",
+            "docs/information/apifit.md",
+            "proto/apifit/__main__.py",
+            "proto/apifit/decision.py",
+            "proto/apifit/events.py",
+            "proto/apifit/operations.py",
+            "proto/apifit/prepare.py",
+            "proto/tests/test_prepare.py",
+            "pyproject.toml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "CLI prepare",
+        "Python prepare",
+        "CLI event stream"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Restore the previously installed 0.3.0 wheel and optional MCP dependencies."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src:. python -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance"
+        ],
+        "evidence": "Expose the bounded catalog, require local d1:2b by default for preparation and allow one explicit offline operation."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=src:. python -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance"
+        ],
+        "evidence": "Test privacy boundaries, conversions and refusals, verify the documentation, log events and assessment manifest."
+      }
+    ]
+  }
+}

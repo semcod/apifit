@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from . import Incompatible, ask, fit
+from . import Incompatible, ask, fit, prepare
 from .version_probe import probe
 
 
@@ -97,11 +97,12 @@ def _ask(args):
 def _arguments():
     """Keep command discovery independent of prompt parsing."""
     parser = argparse.ArgumentParser(prog="apifit", description=__doc__)
-    facts = {"issues": []} if sys.argv[1:2] == ["ask"] else probe()
+    facts = {"issues": []} if sys.argv[1:2] in (["ask"], ["prepare"]) else probe()
     if facts["issues"]:
         print("apifit warning", facts["issues"], file=sys.stderr)
     parser.add_argument("--version", action="version", version=json.dumps(facts))
     commands = parser.add_subparsers(dest="command", required=True)
+    prepare.register(commands)
     mcp = commands.add_parser("mcp")
     mcp.add_argument(
         "--commands", action="store_true", help="Also expose the built-in apifit_ask preview tool"
@@ -134,6 +135,8 @@ def _arguments():
 def main():
     """Adapt a document, translate a prompt or start the stdio MCP server."""
     parser, args = _arguments()
+    if args.command == "prepare":
+        return prepare.run(args)
     if args.command == "ask":
         return _ask(args)
     if args.command == "mcp":
