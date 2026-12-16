@@ -1,0 +1,78 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-005",
+  "summary": "Adopt published documentation policy for conversion reports",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-005/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".governance/docs.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "faf4c831689073c90a3552582a08764dde83b687",
+    "targetBranch": "main",
+    "outcome": "Adopt published documentation policy for conversion reports",
+    "nonGoals": [
+      "No runtime changes or changes to protected validation roles."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add the repository adoption record for WellManifest Docs required by the preparation operation report.",
+      "components": [
+        {
+          "name": "apifit",
+          "paths": [
+            ".governance/docs.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the adoption record."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src:. python -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance"
+        ],
+        "evidence": "Pin the published WellManifest docs policy and verify its digest."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=src:. python -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance"
+        ],
+        "evidence": "Pass the documentation preparation check and existing regression suite."
+      }
+    ]
+  }
+}
