@@ -2,9 +2,6 @@
 
 import re
 
-from jsonschema import Draft202012Validator, FormatChecker
-from jsonschema.exceptions import SchemaError
-
 
 class Incompatible(ValueError):
     """Stable reason and structural location, without payload values."""
@@ -42,6 +39,9 @@ def schema(value):
     """Accept self-contained object contracts without resolver access."""
     require(isinstance(value, dict) and value.get("type") == "object", "object_schema_required")
     _inspect(value)
+    from jsonschema import Draft202012Validator
+    from jsonschema.exceptions import SchemaError
+
     try:
         Draft202012Validator.check_schema(value)
     except SchemaError:
@@ -50,6 +50,8 @@ def schema(value):
 
 
 def _validate(schema, value, phase):
+    from jsonschema import Draft202012Validator, FormatChecker
+
     try:
         error = next(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(value), None)
     except (ValueError, TypeError, ArithmeticError, RecursionError):

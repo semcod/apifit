@@ -52,6 +52,7 @@ def _verify(reply, criteria):
     """Check model identity and the single requested answer."""
     error = "invalid_decision"
     require(isinstance(reply, dict) and reply.get("model") == MODEL, error)
+    require(reply.get("error") is None, error)
     answers = reply.get("answers")
     require(isinstance(answers, dict) and set(answers) == {"operation"}, error)
     answer = answers["operation"]
