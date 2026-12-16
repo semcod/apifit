@@ -1,0 +1,146 @@
+{
+  "schema": "wellmanifest.report/manifest/v1",
+  "id": "d1-prepare",
+  "version": 1,
+  "title": "Przygotowanie danych z lokalnym modelem d1:2b",
+  "owner": "semcod/apifit",
+  "kind": "analysis",
+  "created": "2026-12-16",
+  "updated": "2026-12-16",
+  "review_after": "2027-03-16",
+  "status": "draft",
+  "authority": "none",
+  "document": {
+    "path": "docs/analysis/d1-prepare.md",
+    "index_path": "docs/README.md",
+    "sha256": "1c859f02ab5b479d58ad73d4a646f2126a62b63b2be63f97ef483059b149f50c"
+  },
+  "scope": {
+    "repositories": [
+      "semcod/apifit"
+    ],
+    "subjects": [
+      {
+        "id": "preparation",
+        "repository": "semcod/apifit",
+        "revision": "0a85834add54dc951a09b743277745704a36a3db"
+      }
+    ],
+    "exclusions": [
+      "No deployment, hosted inference, hardware tests or accuracy estimate for unseen prompts."
+    ]
+  },
+  "coverage": {
+    "state": "complete",
+    "unit": "declared-check",
+    "expected": 4,
+    "observed": 4
+  },
+  "assessment": "passed",
+  "findings": [
+    {
+      "id": "local-d1",
+      "kind": "fact",
+      "text": "All nine observed local D1 choices produced the same output as the expected explicit operation.",
+      "evidence_ids": [
+        "d1"
+      ]
+    },
+    {
+      "id": "valid-streams",
+      "kind": "fact",
+      "text": "The Logs validator accepted both event chains.",
+      "evidence_ids": [
+        "streams"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "tests",
+      "kind": "test",
+      "subject_id": "preparation",
+      "reference": "artifact:sha256:58c742e26f094bb141bd54ed7568ddd11efe50c6a3b7ea9d8c20eafcd8b34d8f",
+      "sha256": "58c742e26f094bb141bd54ed7568ddd11efe50c6a3b7ea9d8c20eafcd8b34d8f"
+    },
+    {
+      "id": "exact",
+      "kind": "test",
+      "subject_id": "preparation",
+      "reference": "artifact:sha256:d48987ad30d13881c1e89c60439e340a193f38e3e209b9dffc754c65688b9039",
+      "sha256": "d48987ad30d13881c1e89c60439e340a193f38e3e209b9dffc754c65688b9039"
+    },
+    {
+      "id": "streams",
+      "kind": "test",
+      "subject_id": "preparation",
+      "reference": "artifact:sha256:521ffa60acbcc05a27f048b967cdbb824489ee90287d0882af8f53cda7827de8",
+      "sha256": "521ffa60acbcc05a27f048b967cdbb824489ee90287d0882af8f53cda7827de8"
+    },
+    {
+      "id": "d1",
+      "kind": "test",
+      "subject_id": "preparation",
+      "reference": "artifact:sha256:8e5a784350ccf19f080421adb8b4d1db8d0c4f8e9bdea411d6bc4b2f915f2915",
+      "sha256": "8e5a784350ccf19f080421adb8b4d1db8d0c4f8e9bdea411d6bc4b2f915f2915"
+    }
+  ],
+  "checks": [
+    {
+      "name": "tests",
+      "subject_id": "preparation",
+      "result": "PASS",
+      "reason": "157 local regression tests",
+      "evidence_ids": [
+        "tests"
+      ]
+    },
+    {
+      "name": "exact",
+      "subject_id": "preparation",
+      "result": "PASS",
+      "reason": "157 regressions in the offline OneDev image",
+      "evidence_ids": [
+        "exact"
+      ]
+    },
+    {
+      "name": "streams",
+      "subject_id": "preparation",
+      "result": "PASS",
+      "reason": "Two WellManifest Logs event chains with acceptance and refusal",
+      "evidence_ids": [
+        "streams"
+      ]
+    },
+    {
+      "name": "d1",
+      "subject_id": "preparation",
+      "result": "PASS",
+      "reason": "Nine synthetic PL and EN examples across all six operations",
+      "evidence_ids": [
+        "d1"
+      ]
+    }
+  ],
+  "limitations": [
+    "The synthetic prompts do not measure accuracy in production. Test logs are local content-addressed evidence. The assessment covers the source revision before publication."
+  ],
+  "next_actions": [
+    {
+      "description": "Repeat PL and EN evaluations for each model update.",
+      "owner": "semcod/apifit",
+      "resume_when": "The local model or operation catalog changes."
+    }
+  ],
+  "redaction": {
+    "state": "not_checked",
+    "evidence_ids": []
+  },
+  "publication": {
+    "state": "local",
+    "revision": null,
+    "pull_request": null,
+    "evidence_ids": []
+  }
+}

@@ -1,5 +1,5 @@
 ---
-{"schema":"wellmanifest.docs/document/v1","id":"apifit","kind":"information","version":1,"title":"apifit v1 compatibility profile","status":"draft","owner":"semcod/apifit","scope":"repository","created":"2026-12-16","updated":"2026-12-16","review_after":"2027-06-16","source_revision":"26e8a7a16c8cb07543e5c9dd3ab505340662e36a","affected_repositories":["semcod/apifit"],"evidence":["https://github.com/semcod/apifit/blob/c24bf9a98a34b23086932c364af15ef787a3e7d6/proto/tests/test_fit.py","https://github.com/semcod/koru/blob/d42ca808aff91838b93d3cf475e68d8b9843bd93/src/koruapi/semcod_protocol.py","https://github.com/wellmanifest/nl-api-llm/blob/35b9ae41d083fb5ae448a338fe5fd51e69bcba68/standard/nl_api_models.py"]}
+{"schema":"wellmanifest.docs/document/v1","id":"apifit","kind":"information","version":2,"title":"apifit v1 compatibility profile","status":"draft","owner":"semcod/apifit","scope":"repository","created":"2026-12-16","updated":"2026-12-16","review_after":"2027-06-16","source_revision":"0a85834add54dc951a09b743277745704a36a3db","affected_repositories":["semcod/apifit"],"evidence":["https://github.com/semcod/apifit/blob/c24bf9a98a34b23086932c364af15ef787a3e7d6/proto/tests/test_fit.py","https://github.com/semcod/koru/blob/d42ca808aff91838b93d3cf475e68d8b9843bd93/src/koruapi/semcod_protocol.py","https://github.com/wellmanifest/nl-api-llm/blob/35b9ae41d083fb5ae448a338fe5fd51e69bcba68/standard/nl_api_models.py","https://github.com/semcod/apifit/blob/0a85834add54dc951a09b743277745704a36a3db/proto/tests/test_prepare.py"]}
 ---
 
 # apifit v1 compatibility profile
@@ -9,7 +9,7 @@
 
 Given two contracts and a JSON object, apifit prepares a request for the
 receiving API. It can also translate the decoded reply back to the caller.
-It runs offline. The caller retains responsibility for authentication,
+The contract matcher runs offline. The caller retains responsibility for authentication,
 authorization, endpoint configuration, correlation IDs and dispatch.
 
 <!-- docs:section scope -->
@@ -179,6 +179,23 @@ KORU_ACTIVITY_LOG=0 koru api invoke semcod --method schema | apifit ask "opisz r
 Start `apifit mcp --commands` to expose `apifit_ask` alongside `apifit_match`.
 The optional tool accepts a prompt only and uses the built-ins. MCP callers
 cannot supply a local file path or a command template.
+
+## Choose a data preparation operation
+
+Version 0.4.0 adds `apifit prepare`. Supply a short instruction and a file or
+pipe UTF-8 bytes to stdin. With no `--from`, the input must be JSON.
+
+```bash
+apifit prepare --list
+printf 'name,code\nAla,001\n' | apifit prepare --from csv "Zamień CSV na JSON"
+printf '{"id":7}\n' | apifit prepare --operation wrap
+```
+
+Local `d1:2b` selects one of `json`, `jsonl`, `csv`, `describe`, `wrap`,
+`flatten` or refuses. Only the instruction, input format and compatible choices
+go to the loopback System One endpoint. Keep secrets out of instructions.
+Use `--operation` to skip model selection entirely. The existing `fit`, `ask`
+and MCP tools do not call the model. See the [catalog and evaluation](../analysis/d1-prepare.md).
 
 ## Run the example
 
