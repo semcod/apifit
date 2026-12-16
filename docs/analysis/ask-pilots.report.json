@@ -1,0 +1,138 @@
+{
+  "schema": "wellmanifest.report/manifest/v1",
+  "id": "ask-pilots",
+  "version": 1,
+  "title": "Podgląd poleceń w Planfile i Diagit z ApiFit",
+  "owner": "semcod/apifit",
+  "kind": "analysis",
+  "created": "2026-12-16",
+  "updated": "2026-12-16",
+  "review_after": "2027-03-16",
+  "status": "draft",
+  "authority": "none",
+  "document": {
+    "path": "docs/analysis/ask-pilots.md",
+    "index_path": "docs/README.md",
+    "sha256": "2fa52f37f3cf69ec12010c2a5cede4fc43dd4b5dc9ffe00689f53bf84813dcea"
+  },
+  "scope": {
+    "repositories": [
+      "semcod/apifit"
+    ],
+    "subjects": [
+      {
+        "id": "ask",
+        "repository": "semcod/apifit",
+        "revision": "b11465c94f21c9b42aad49a10c5483f9ac3e7923"
+      }
+    ],
+    "exclusions": [
+      "Arbitrary paraphrases, shell execution, live queue queries and remote inference are excluded."
+    ]
+  },
+  "coverage": {
+    "state": "complete",
+    "unit": "declared-check",
+    "expected": 3,
+    "observed": 3
+  },
+  "assessment": "passed",
+  "findings": [
+    {
+      "id": "apifit",
+      "kind": "fact",
+      "text": "167 ApiFit regression tests passed locally.",
+      "evidence_ids": [
+        "apifit"
+      ]
+    },
+    {
+      "id": "planfile",
+      "kind": "fact",
+      "text": "14 Planfile previews matched the expected argv and 4 invalid requests returned exit status 2.",
+      "evidence_ids": [
+        "planfile"
+      ]
+    },
+    {
+      "id": "diagit",
+      "kind": "fact",
+      "text": "6 Diagit previews matched the expected argv and 4 invalid requests returned exit status 2.",
+      "evidence_ids": [
+        "diagit"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "apifit",
+      "kind": "test",
+      "subject_id": "ask",
+      "reference": "artifact:sha256:413e60a35a3a61485a2491d72eb1b59a9db6d8bb5564ea71986358676b33e49a",
+      "sha256": "413e60a35a3a61485a2491d72eb1b59a9db6d8bb5564ea71986358676b33e49a"
+    },
+    {
+      "id": "planfile",
+      "kind": "test",
+      "subject_id": "ask",
+      "reference": "artifact:sha256:29f562f3322332c087997c5b0aa7e01f4ccc06f692a2714724119304da4591b4",
+      "sha256": "29f562f3322332c087997c5b0aa7e01f4ccc06f692a2714724119304da4591b4"
+    },
+    {
+      "id": "diagit",
+      "kind": "test",
+      "subject_id": "ask",
+      "reference": "artifact:sha256:0802ef638833a378da076056fcff446fce81fb9f687c60fd278848784baa46cc",
+      "sha256": "0802ef638833a378da076056fcff446fce81fb9f687c60fd278848784baa46cc"
+    }
+  ],
+  "checks": [
+    {
+      "name": "apifit",
+      "subject_id": "ask",
+      "result": "PASS",
+      "reason": "167 ApiFit regression tests passed locally. Test input revision: b11465c94f21c9b42aad49a10c5483f9ac3e7923",
+      "evidence_ids": [
+        "apifit"
+      ]
+    },
+    {
+      "name": "planfile",
+      "subject_id": "ask",
+      "result": "PASS",
+      "reason": "14 Planfile previews matched the expected argv and 4 invalid requests returned exit status 2. Test input revision: 2cc8de56a0ac1d1bbe678c4d22d61146ff04a3b2",
+      "evidence_ids": [
+        "planfile"
+      ]
+    },
+    {
+      "name": "diagit",
+      "subject_id": "ask",
+      "result": "PASS",
+      "reason": "6 Diagit previews matched the expected argv and 4 invalid requests returned exit status 2. Test input revision: acf1aeab0fa65fcdce82ff7e1b2e83cc2963a3ed",
+      "evidence_ids": [
+        "diagit"
+      ]
+    }
+  ],
+  "limitations": [
+    "Local synthetic examples only. The additional Planfile OneDev branch lifecycle check failed independently of these tests."
+  ],
+  "next_actions": [
+    {
+      "description": "Repeat positive and negative previews in both languages.",
+      "owner": "semcod/apifit",
+      "resume_when": "A CLI parser, registry or the ApiFit wheel changes."
+    }
+  ],
+  "redaction": {
+    "state": "not_checked",
+    "evidence_ids": []
+  },
+  "publication": {
+    "state": "local",
+    "revision": null,
+    "pull_request": null,
+    "evidence_ids": []
+  }
+}
