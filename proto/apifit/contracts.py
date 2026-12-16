@@ -1,8 +1,10 @@
 """Normalize operation identities, effect declarations and transport bindings."""
 
+import json
 import re
 from dataclasses import dataclass
 
+from .koru import registry_bindings, snapshot_api
 from .mapping import Incompatible, require, schema, token
 
 
@@ -18,34 +20,14 @@ class Operation:
     bindings: dict
 
 
-def _operation(name, spec, inputs, outputs, read, bindings):
+def _operation(name, spec, inputs, outputs, read, bindings, validate=schema):
+    """Normalize identifiers and check input and optional output schemas."""
     require(isinstance(name, str) and name.strip() and bindings)
     identity = spec.get("x-apifit-id", name)
     require(isinstance(identity, str) and token(identity))
     return Operation(
-        name, identity, schema(inputs), None if outputs is None else schema(outputs), read, bindings
+        name, identity, validate(inputs), None if outputs is None else validate(outputs), read, bindings
     )
-
-
-def _registry_bindings(row, tool_name):
-    """Recognize the Koru path only when operation, URI and tool agree."""
-    uri = row.get("uri", {}).get("uri")
-    if not uri:
-        return {}
-    require(
-        isinstance(uri, str) and re.fullmatch(r"proc://[A-Za-z0-9._/-]+", uri) and ".." not in uri,
-        "invalid_uri",
-    )
-    result = {"uri": uri}
-    if row.get("service") == "koru" and row["id"].startswith("semcod."):
-        suffix = row["id"][7:]
-        require(
-            uri == "proc://semcod/" + suffix and tool_name == "koru_semcod_" + suffix, "conflicting_binding"
-        )
-        rest = row.get("rest", {})
-        if (rest.get("method"), rest.get("path")) == ("POST", "/api/v1/dsl"):
-            result["http"] = {"path": "/api/v1/dsl", "method": "POST", "uri": uri}
-    return result
 
 
 def _tool_name(tool):
@@ -72,7 +54,7 @@ def _hints(tool):
     return out
 
 
-def _mcp(tool, row=None):
+def _mcp(tool, row=None, validate=schema):
     """Require explicit read intent before allowing a tool to participate."""
     name = _tool_name(tool)
     annotations = _hints(tool)
@@ -82,7 +64,7 @@ def _mcp(tool, row=None):
         require(type(row.get("readOnly")) is bool, "invalid_hint")
         read = row["readOnly"] and annotations.get("readOnlyHint", True)
         name = row["id"]
-        bindings.update(_registry_bindings(row, bindings["mcp"]))
+        bindings.update(registry_bindings(row, bindings["mcp"]))
     require(not (read and annotations.get("destructiveHint")), "conflicting_effect")
     return _operation(
         name,
@@ -91,16 +73,34 @@ def _mcp(tool, row=None):
         tool.get("outputSchema"),
         read,
         bindings,
+        validate,
     )
 
 
+def _registry(rows):
+    """Check each distinct schema once per registry, retaining the original objects."""
+    checked = set()
+
+    def validate(value):
+        """Retain the schema instance, including its original property order."""
+        key = json.dumps(value, sort_keys=True, allow_nan=False)
+        if key not in checked:
+            schema(value)
+            checked.add(key)
+        return value
+
+    for row in rows:
+        if "mcp" in row:
+            yield _mcp(row["mcp"], row, validate)
+
+
 def _parse(doc):
+    """Extract operations from one supported catalog representation."""
     from .openapi import http_operation
 
+    doc = snapshot_api(doc)
     if doc.get("schema") == "wellmanifest.api-registry/v1":
-        for row in doc["endpoints"]:
-            if "mcp" in row:
-                yield _mcp(row["mcp"], row)
+        yield from _registry(doc["endpoints"])
     elif "openapi" in doc:
         require(doc["openapi"].startswith("3.1."), "unsupported_openapi")
         for path, group in doc["paths"].items():
@@ -122,5 +122,7 @@ def catalog(doc):
             names = [o.bindings[key] for o in ops if key in o.bindings]
             require(len(set(names)) == len(names), "duplicate_binding")
         return ops
-    except (AttributeError, KeyError, TypeError, RecursionError, IndexError):
+    except Incompatible:
+        raise
+    except (AttributeError, KeyError, TypeError, RecursionError, IndexError, ValueError):
         raise Incompatible("invalid_contract") from None
