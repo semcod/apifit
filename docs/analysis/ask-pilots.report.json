@@ -1,8 +1,8 @@
 {
   "schema": "wellmanifest.report/manifest/v1",
   "id": "ask-pilots",
-  "version": 1,
-  "title": "Podgląd poleceń w Planfile i Diagit z ApiFit",
+  "version": 2,
+  "title": "Odczyt danych z Planfile i Diagit przez ApiFit",
   "owner": "semcod/apifit",
   "kind": "analysis",
   "created": "2026-12-16",
@@ -13,7 +13,7 @@
   "document": {
     "path": "docs/analysis/ask-pilots.md",
     "index_path": "docs/README.md",
-    "sha256": "2fa52f37f3cf69ec12010c2a5cede4fc43dd4b5dc9ffe00689f53bf84813dcea"
+    "sha256": "60219fad2844f5de6e98c0fe40bdbf31efbc9f3ddf152b48dcafacadc4a655f0"
   },
   "scope": {
     "repositories": [
@@ -23,33 +23,25 @@
       {
         "id": "ask",
         "repository": "semcod/apifit",
-        "revision": "b11465c94f21c9b42aad49a10c5483f9ac3e7923"
+        "revision": "e4a8f0db679000c8afd7c425b4d73319b35def1d"
       }
     ],
     "exclusions": [
-      "Arbitrary paraphrases, shell execution, live queue queries and remote inference are excluded."
+      "Remote inference, release approval and production data changes are outside the pilot."
     ]
   },
   "coverage": {
     "state": "complete",
     "unit": "declared-check",
-    "expected": 3,
-    "observed": 3
+    "expected": 4,
+    "observed": 4
   },
   "assessment": "passed",
   "findings": [
     {
-      "id": "apifit",
-      "kind": "fact",
-      "text": "167 ApiFit regression tests passed locally.",
-      "evidence_ids": [
-        "apifit"
-      ]
-    },
-    {
       "id": "planfile",
       "kind": "fact",
-      "text": "14 Planfile previews matched the expected argv and 4 invalid requests returned exit status 2.",
+      "text": "planfile: 97 local tests passed at 847cc02e34ecf9c76dc90630e6aa4298bd67ad83.",
       "evidence_ids": [
         "planfile"
       ]
@@ -57,50 +49,64 @@
     {
       "id": "diagit",
       "kind": "fact",
-      "text": "6 Diagit previews matched the expected argv and 4 invalid requests returned exit status 2.",
+      "text": "diagit: 39 local tests passed at 197086d247331580aba588226b42f35c9f35b7f3.",
       "evidence_ids": [
         "diagit"
+      ]
+    },
+    {
+      "id": "cli",
+      "kind": "fact",
+      "text": "cli: 39 local tests passed at c36d266b0055b8a99e3bbb73a7525fd0e68dac02.",
+      "evidence_ids": [
+        "cli"
+      ]
+    },
+    {
+      "id": "apifit",
+      "kind": "fact",
+      "text": "apifit: 167 local tests passed at e4a8f0db679000c8afd7c425b4d73319b35def1d.",
+      "evidence_ids": [
+        "apifit"
       ]
     }
   ],
   "evidence": [
     {
-      "id": "apifit",
-      "kind": "test",
-      "subject_id": "ask",
-      "reference": "artifact:sha256:413e60a35a3a61485a2491d72eb1b59a9db6d8bb5564ea71986358676b33e49a",
-      "sha256": "413e60a35a3a61485a2491d72eb1b59a9db6d8bb5564ea71986358676b33e49a"
-    },
-    {
       "id": "planfile",
       "kind": "test",
       "subject_id": "ask",
-      "reference": "artifact:sha256:29f562f3322332c087997c5b0aa7e01f4ccc06f692a2714724119304da4591b4",
-      "sha256": "29f562f3322332c087997c5b0aa7e01f4ccc06f692a2714724119304da4591b4"
+      "reference": "artifact:sha256:45ba3fb0cd655758e91e6f5edd306fb28610e4ae238aa8d666e3d33517634ad2",
+      "sha256": "45ba3fb0cd655758e91e6f5edd306fb28610e4ae238aa8d666e3d33517634ad2"
     },
     {
       "id": "diagit",
       "kind": "test",
       "subject_id": "ask",
-      "reference": "artifact:sha256:0802ef638833a378da076056fcff446fce81fb9f687c60fd278848784baa46cc",
-      "sha256": "0802ef638833a378da076056fcff446fce81fb9f687c60fd278848784baa46cc"
+      "reference": "artifact:sha256:8ea6df0a2502a02ccf71168f71da2fcc6859450ff3bdf2e4058210ebd0e4b9ce",
+      "sha256": "8ea6df0a2502a02ccf71168f71da2fcc6859450ff3bdf2e4058210ebd0e4b9ce"
+    },
+    {
+      "id": "cli",
+      "kind": "test",
+      "subject_id": "ask",
+      "reference": "artifact:sha256:68d4197fb20cb00a47dfd6d171c51855a323a1a91c9f2d7ce8818a4b51f17a92",
+      "sha256": "68d4197fb20cb00a47dfd6d171c51855a323a1a91c9f2d7ce8818a4b51f17a92"
+    },
+    {
+      "id": "apifit",
+      "kind": "test",
+      "subject_id": "ask",
+      "reference": "artifact:sha256:80d23ac53b3b00c587b474479e4662b3d3079b8ae964e943d9063398b7d3ff2c",
+      "sha256": "80d23ac53b3b00c587b474479e4662b3d3079b8ae964e943d9063398b7d3ff2c"
     }
   ],
   "checks": [
     {
-      "name": "apifit",
-      "subject_id": "ask",
-      "result": "PASS",
-      "reason": "167 ApiFit regression tests passed locally. Test input revision: b11465c94f21c9b42aad49a10c5483f9ac3e7923",
-      "evidence_ids": [
-        "apifit"
-      ]
-    },
-    {
       "name": "planfile",
       "subject_id": "ask",
       "result": "PASS",
-      "reason": "14 Planfile previews matched the expected argv and 4 invalid requests returned exit status 2. Test input revision: 2cc8de56a0ac1d1bbe678c4d22d61146ff04a3b2",
+      "reason": "planfile: 97 local tests passed at 847cc02e34ecf9c76dc90630e6aa4298bd67ad83.",
       "evidence_ids": [
         "planfile"
       ]
@@ -109,14 +115,32 @@
       "name": "diagit",
       "subject_id": "ask",
       "result": "PASS",
-      "reason": "6 Diagit previews matched the expected argv and 4 invalid requests returned exit status 2. Test input revision: acf1aeab0fa65fcdce82ff7e1b2e83cc2963a3ed",
+      "reason": "diagit: 39 local tests passed at 197086d247331580aba588226b42f35c9f35b7f3.",
       "evidence_ids": [
         "diagit"
+      ]
+    },
+    {
+      "name": "cli",
+      "subject_id": "ask",
+      "result": "PASS",
+      "reason": "cli: 39 local tests passed at c36d266b0055b8a99e3bbb73a7525fd0e68dac02.",
+      "evidence_ids": [
+        "cli"
+      ]
+    },
+    {
+      "name": "apifit",
+      "subject_id": "ask",
+      "result": "PASS",
+      "reason": "apifit: 167 local tests passed at e4a8f0db679000c8afd7c425b4d73319b35def1d.",
+      "evidence_ids": [
+        "apifit"
       ]
     }
   ],
   "limitations": [
-    "Local synthetic examples only. The additional Planfile OneDev branch lifecycle check failed independently of these tests."
+    "Local regression results and synthetic data. Report conformance does not certify publication or real-world model accuracy."
   ],
   "next_actions": [
     {

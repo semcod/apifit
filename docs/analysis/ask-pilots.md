@@ -3,54 +3,57 @@
   "schema": "wellmanifest.docs/document/v1",
   "id": "ask-pilots",
   "kind": "analysis",
-  "version": 1,
-  "title": "Podgląd poleceń w Planfile i Diagit z ApiFit",
+  "version": 2,
+  "title": "Odczyt danych z Planfile i Diagit przez ApiFit",
   "status": "draft",
   "owner": "semcod/apifit",
   "scope": "repository",
   "created": "2026-12-16",
   "updated": "2026-12-16",
   "review_after": "2027-03-16",
-  "source_revision": "b11465c94f21c9b42aad49a10c5483f9ac3e7923",
-  "affected_repositories": ["semcod/apifit"],
+  "source_revision": "e4a8f0db679000c8afd7c425b4d73319b35def1d",
+  "affected_repositories": [
+    "semcod/apifit"
+  ],
   "evidence": [
-    "https://github.com/semcod/apifit/blob/b11465c94f21c9b42aad49a10c5483f9ac3e7923/proto/apifit/ask.py",
-    "https://github.com/semcod/planfile/blob/2cc8de56a0ac1d1bbe678c4d22d61146ff04a3b2/tests/test_apifit_ask.py",
-    "https://github.com/semcod/diagit/blob/acf1aeab0fa65fcdce82ff7e1b2e83cc2963a3ed/tests/test_apifit_ask.py"
+    "https://github.com/semcod/apifit/blob/e4a8f0db679000c8afd7c425b4d73319b35def1d/proto/apifit/ask.py",
+    "https://github.com/semcod/planfile/blob/847cc02e34ecf9c76dc90630e6aa4298bd67ad83/tests/test_ask_read.py",
+    "https://github.com/semcod/diagit/blob/197086d247331580aba588226b42f35c9f35b7f3/tests/test_ask_read.py",
+    "https://github.com/semcod/diagit/blob/c36d266b0055b8a99e3bbb73a7525fd0e68dac02/tests/test_audit_cli.py"
   ]
 }
 ---
 
-# Podgląd poleceń w Planfile i Diagit z ApiFit
+# Odczyt danych z Planfile i Diagit przez ApiFit
 
 <!-- docs:section question -->
-## Jak sprawdzić, co program zrozumiał?
+## Jak dostać wynik od razu?
 
-W Planfile dopisz `--preview` do `ask`. W Diagit samo `ask` generuje podgląd.
-Pole `argv` zawiera nazwę programu i argumenty. Wartość `executed: false`
-oznacza, że program nie wykonał proponowanego polecenia.
+Wpisz pytanie po polsku lub angielsku. Domyślnie zobaczysz odpowiedź tekstową.
+Opcja `--json` zwraca dane do dalszej automatyzacji.
 
 ```bash
-NO_AUTOUPDATE=1 planfile ask --preview "pokaż otwarte zadania" --format json
-NO_AUTOUPDATE=1 planfile ask --preview "show ticket PLF-007" --format yaml
+NO_AUTOUPDATE=1 planfile ask "pokaż otwarte zadania"
+NO_AUTOUPDATE=1 planfile ask "show ticket PLF-007" --json
 diagit ask "pokaż repozytorium semcod/diagit"
-diagit ask "show findings"
+diagit ask "pokaż to repozytorium" --json
 ```
 
-Pierwszy przykład zwraca w polu `argv` listę
-`["planfile","ticket","list","--status","open"]`. Katalog projektu trafia
-osobno do `cwd`. Trzeci zwraca `["diagit","query","repo","semcod/diagit"]`
-i odpowiadające mu zapytanie DSL `QUERY REPOSITORY ID "semcod/diagit"`.
+W Planfile lista dotyczy bieżącego sprintu. Podaj `--project` z katalogiem
+innego projektu, jeśli chcesz zmienić źródło. W Diagit odczytujesz zapisany
+audyt. Pole `freshness` dla repozytorium wskazuje, czy zapisany commit
+odpowiada lokalnemu HEAD. Wynik `stale` oznacza starszą lub inną wersję,
+`unknown` oznacza brak porównania. Równość commitów nie uwzględnia
+niezatwierdzonych zmian.
 
 <!-- docs:section scope -->
 ## Instalacja i zakres
 
-Użyj Pythona 3.11 lub nowszego i środowiska danego programu z zainstalowaną
-wersją zawierającą [Planfile #596](https://github.com/semcod/planfile/pull/596)
-lub [Diagit #114](https://github.com/semcod/diagit/pull/114).
-W katalogu źródłowym każdego programu zainstaluj opcjonalny pakiet.
-Ustaw `WHEELS` na zaufany katalog zawierający prywatny pakiet ApiFit 0.4.1,
-`jsonschema` i jego zależności.
+Wymagane zmiany zawierają [Planfile #597](https://github.com/semcod/planfile/pull/597),
+[Diagit #115](https://github.com/semcod/diagit/pull/115) i [rejestracja polecenia](https://github.com/semcod/diagit/pull/116).
+Użyj Pythona 3.11 lub nowszego dla ApiFit. W katalogu źródłowym każdego programu
+zainstaluj dodatek w środowisku tego programu. Ustaw `WHEELS` na zaufany katalog
+z prywatnym pakietem ApiFit 0.4.1, `jsonschema` i zależnościami.
 
 ```bash
 python -m pip install --no-index --find-links "${WHEELS:?Ustaw katalog pakietów}" -r tests/apifit/requirements.txt
@@ -70,57 +73,57 @@ python -m pip install --no-index --find-links "${WHEELS:?Ustaw katalog pakietów
 | Diagit | pokaż repozytorium Org/Repo-1 | show repository Org/Repo-1 | repo Org/Repo-1 |
 
 <!-- docs:section method -->
-## Jak powtórzyć sprawdzenie
+## Jak sprawdzić decyzję bez odczytu?
 
-1. W dwóch osobnych środowiskach uruchom polecenia z tabeli, po jednym dla każdego języka.
-   W Planfile wybierz JSON i wyłącz globalne sprawdzanie aktualizacji przez `NO_AUTOUPDATE=1`.
-2. Porównaj każdy argument z oczekiwanym zapytaniem i sprawdź `executed`.
-   W Diagit parser DSL powinien odtworzyć tę samą wiadomość co parser CLI.
-3. Dla Planfile sprawdź odmowę dla `show ticket --help`, `zamknij PLF-007`,
-   `show summary` i `show ticket ../file`. Dla Diagit użyj `COMMAND REBUILD`,
-   `show repository --help`, `usuń repozytorium A/B` i `show ticket PLF-007`.
-   Oczekiwany kod wyjścia to 2, bez polecenia na standardowym wyjściu.
+```bash
+NO_AUTOUPDATE=1 planfile ask --preview "pokaż otwarte zadania" --json
+diagit ask --preview "show findings"
+diagit ask --explain "co jest do poprawy?"
+```
+
+Podgląd zwraca nazwę operacji i argumenty. W Diagit pokazuje również DSL.
+Opcja `--explain` wyjaśnia wybór. W obu trybach `executed` ma wartość
+`false`. Podgląd nie korzysta z modelu. Poza podglądem pytania spoza
+szablonów, z ograniczonego słownika, mogą trafić do lokalnego `d1:2b`.
+Model wybiera filtr zadań albo widok audytu. Nie otrzymuje zawartości
+kolejki ani raportu. Użyj `--no-fallback`, żeby wyłączyć ten krok.
 
 <!-- docs:section evidence -->
 ## Dowody
 
-[Raport](ask-pilots.report.json) ocenia interfejs `ask` z pakietu ApiFit 0.4.1.
-Planfile i Diagit dostarczają dwa rejestry do prób. Raport wskazuje
-wersje obu klientów i skróty zapisów testów.
-Prywatny pakiet `apifit-0.4.1-py3-none-any.whl` w tej próbie miał SHA-256
-`0f18be1bc5b6ea197603b58f54ae2ff2fc1d9308368f5af6e79e2983143f5dcb`.
+[Raport](ask-pilots.report.json) podaje rewizje wejściowe i skróty lokalnych
+wyników testów. Zakres oceny obejmuje integrację biblioteki ApiFit z dwoma
+katalogami zapytań. Samo `apifit ask` nadal wyłącznie przygotowuje plan.
+Odczyt wykonuje program, w którym zadano pytanie.
 
 <!-- docs:section facts -->
-## Wyniki
+## Co sprawdzono
 
-| Program | Zgodne zapytania | Poprawne odmowy |
-| --- | ---: | ---: |
-| Planfile | 14/14 | 4/4 |
-| Diagit | 6/6 | 4/4 |
-
-W osobnym przebiegu przeszło 167 testów ApiFit. W obu programach
-dopasowanie korzysta z jawnego rejestru operacji odczytu. Model
-`d1:2b` jest używany przy [przygotowaniu danych](d1-prepare.md).
+- Planfile odczytał zadania z głównej kolejki w powiązanym worktree.
+  Bez kolejki zgłosił brak danych i nie utworzył nowego katalogu.
+- Diagit wykrył rozbieżność między wersją z audytu i lokalnym commitem.
+  Sam odczyt nie uruchomił kolejnego audytu.
+- Przy braku odpowiedzi modelu lub niskiej pewności pytanie wymaga doprecyzowania.
+  Sprawdzone proste frazy nie zależą od dostępności modelu.
 
 <!-- docs:section hypotheses -->
-## Co jeszcze sprawdzić
+## Co warto sprawdzić dalej
 
-Dodatkowe polskie synonimy mogą zwiększyć liczbę rozpoznawanych pytań.
-Sprawdzenie tej hipotezy wymaga niezależnego zestawu parafraz.
+Większy zbiór niezależnych parafraz pozwoli ocenić, kiedy warto rozbudować
+słownik pytań. Testy regresji nie mierzą trafności dla dowolnych wypowiedzi.
 
 <!-- docs:section limitations -->
-## Granice wyniku
+## Co wymaga uwagi
 
-Próby obejmują ustalone frazy i syntetyczne identyfikatory. Wyniki nie mierzą
-jakości dowolnych wypowiedzi ani działania zapytań na prawdziwych danych.
-Zwykłe `planfile ask` bez flagi zachowuje dotychczasową ścieżkę wykonania.
-Raport dotyczy testów lokalnych. Oddzielna kontrola OneDev dla Planfile
-zgłosiła trzy historyczne gałęzie bez otwartego PR.
+Planfile odróżnia brak kolejki od pustego sprintu. Nie pobiera wówczas
+automatycznie zgłoszeń z GitHub. Diagit korzysta z istniejącej bazy,
+którą można wskazać przez `diagit --state-dir KATALOG ask "show summary"`.
+Polecenie `python -m diagit.ask` zachowuje tryb podglądu.
 
 <!-- docs:section recommendations -->
-## Zalecenia dla kolejnych integracji
+## Jak ograniczyć zmiany?
 
-Publikuj tylko operacje z jawnym `readOnly: true`. Sprawdzaj nazwę operacji
-i każdy argument względem parsera programu. Po odmowie zakończ podgląd
-bez przełączania na alternatywne wykonanie. Powtarzaj próby z pakietem
-i bez niego przy zmianie rejestru lub parsera.
+Do odczytu pomiń `--confirm`. W Planfile ta flaga zatwierdza jedno
+obsługiwane polecenie zmiany zadania. Sprawdź najpierw projekt i identyfikator.
+Diagit w trybie `ask` obsługuje wyłącznie zapytania. Nie przekazuj tekstu
+wygenerowanego przez model do powłoki.

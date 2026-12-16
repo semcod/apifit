@@ -1,0 +1,82 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-009",
+  "summary": "Update ApiFit pilot guide for native read commands, local d1 and stale snapshots",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-009/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/README.md",
+    "docs/analysis/ask-pilots.md",
+    "docs/analysis/ask-pilots.report.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "e4a8f0db679000c8afd7c425b4d73319b35def1d",
+    "targetBranch": "main",
+    "outcome": "Update ApiFit pilot guide for native read commands, local d1 and stale snapshots",
+    "nonGoals": [
+      "No remote inference, shell execution, GitHub sync, or publication of any wheel."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxImplementationFiles": 3,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Document the tested behavior of ApiFit consumers for read-only ticket and diagnostic requests. Link command examples to tested candidate revisions and disclose scope.",
+      "components": [
+        {
+          "name": "ask",
+          "paths": [
+            "docs/README.md",
+            "docs/analysis/ask-pilots.md",
+            "docs/analysis/ask-pilots.report.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert this ticket to restore the previous interface."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q "
+        ],
+        "evidence": "Explain read, preview, explanation, refusal and local model behavior in the guide."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest -q "
+        ],
+        "evidence": "Validate evidence for the tested revisions, Docs structure and Report conformance."
+      }
+    ]
+  }
+}
