@@ -1,0 +1,82 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-008",
+  "summary": "Document and verify ApiFit previews in Planfile and Diagit",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-008/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/README.md",
+    "docs/analysis/ask-pilots.md",
+    "docs/analysis/ask-pilots.report.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "b11465c94f21c9b42aad49a10c5483f9ac3e7923",
+    "targetBranch": "main",
+    "outcome": "Document and verify ApiFit previews in Planfile and Diagit",
+    "nonGoals": [
+      "No change to the API, runtime, hosted inference or publication of any wheel."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 3,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Document private wheel use and compare installed read previews against expected arguments for Planfile and Diagit.",
+      "components": [
+        {
+          "name": "apifit",
+          "paths": [
+            "docs/README.md",
+            "docs/analysis/ask-pilots.md",
+            "docs/analysis/ask-pilots.report.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the analysis, report and index together."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance"
+        ],
+        "evidence": "Check Polish and English command previews, refusal behavior and compatibility of the installed private wheel."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance"
+        ],
+        "evidence": "Deliver indexed analysis with evidence digests and validate the documentation and report contracts."
+      }
+    ]
+  }
+}
