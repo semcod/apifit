@@ -1,5 +1,5 @@
 ---
-{"schema":"wellmanifest.docs/document/v1","id":"apifit","kind":"information","version":1,"title":"apifit v1 compatibility profile","status":"draft","owner":"semcod/apifit","scope":"repository","created":"2026-12-16","updated":"2026-12-16","review_after":"2027-06-16","source_revision":"26e8a7a16c8cb07543e5c9dd3ab505340662e36a","affected_repositories":["semcod/apifit"],"evidence":["https://github.com/semcod/apifit/blob/ticket/001-api-contracts/proto/tests/test_fit.py","https://github.com/semcod/koru/blob/d42ca808aff91838b93d3cf475e68d8b9843bd93/src/koruapi/semcod_protocol.py","https://github.com/wellmanifest/nl-api-llm/blob/35b9ae41d083fb5ae448a338fe5fd51e69bcba68/standard/nl_api_models.py"]}
+{"schema":"wellmanifest.docs/document/v1","id":"apifit","kind":"information","version":1,"title":"apifit v1 compatibility profile","status":"draft","owner":"semcod/apifit","scope":"repository","created":"2026-12-16","updated":"2026-12-16","review_after":"2027-06-16","source_revision":"26e8a7a16c8cb07543e5c9dd3ab505340662e36a","affected_repositories":["semcod/apifit"],"evidence":["https://github.com/semcod/apifit/blob/c24bf9a98a34b23086932c364af15ef787a3e7d6/proto/tests/test_fit.py","https://github.com/semcod/koru/blob/d42ca808aff91838b93d3cf475e68d8b9843bd93/src/koruapi/semcod_protocol.py","https://github.com/wellmanifest/nl-api-llm/blob/35b9ae41d083fb5ae448a338fe5fd51e69bcba68/standard/nl_api_models.py"]}
 ---
 
 # apifit v1 compatibility profile
@@ -79,6 +79,42 @@ in the payload argument. A call needs the JSON-RPC version, ID, method
 Extra envelope fields are rejected. Keep transport metadata outside the
 data object. To handle ordinary REST input, supply the operation ID and
 decoded JSON object explicitly.
+
+## Koru transport profile
+
+Starting with apifit 0.2.0, pass a fresh, complete JSON response from Koru
+`GET /api/v1/schema` directly as the source, target or both. This works
+with the CLI, Python and MCP. Koru exposes the same route for multiple
+operations. For `@wire`, the method, relative path and registered URI in
+the body must all match. Here is a request for the local Regix description.
+
+```json
+{
+  "method": "POST",
+  "path": "/api/v1/dsl",
+  "json": {"uri": "proc://semcod/regix", "payload": {"action": "describe"}}
+}
+```
+
+Save the response as `schema.json` and the request above as `request.json`.
+This command prepares an MCP call for `koru_semcod_regix`.
+
+```bash
+apifit fit schema.json schema.json @wire request.json --via mcp
+```
+
+Use the generated request as the next input with `--via uri` or `--via http`
+to change transport again. No HTTP headers or credentials are accepted.
+The caller supplies documents and decides whether to dispatch the result.
+
+The four top-level keys are `api`, `mcp`, `rest` and `registry`. The profile
+checks the Koru revision over API rows, registry expiry, per-operation
+revision, read effect, owner, matching tool definitions, input schemas,
+process URIs and DSL route. A stale snapshot requires a fresh schema.
+Separate NL-API documents retain their existing behavior. The registry's
+`available` flag concerns Dockuri enrollment. Local preparation grants
+no execution rights, including when that flag is false. Matching revisions
+check consistency only. Obtain the snapshot from a trusted source.
 
 ## Run the example
 

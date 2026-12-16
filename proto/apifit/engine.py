@@ -4,6 +4,7 @@ import hashlib
 import json
 
 from .contracts import catalog
+from .koru import DSL
 from .mapping import Incompatible, require, token, translate
 from .openapi import encode_http
 
@@ -63,6 +64,11 @@ def _pipe(origin, options, via):
 def _incoming(payload):
     """Recognize only complete, unambiguous calls. No headers or transport metadata."""
     require(isinstance(payload, dict), "invalid_envelope")
+    if set(payload) == {"method", "path", "json"}:
+        require(all(payload[k] == v for k, v in DSL.items()), "invalid_envelope")
+        body = payload["json"]
+        require(isinstance(body, dict) and set(body) == {"uri", "payload"}, "invalid_envelope")
+        return "http", body["uri"], body["payload"]
     if set(payload) == {"uri", "payload"}:
         return "uri", payload["uri"], payload["payload"]
     require(
@@ -83,7 +89,8 @@ def _source(ops, operation, payload, mode):
         require(mode == "adapt", "unexpected_envelope")
         transport, identifier, payload = _incoming(payload)
         require(isinstance(identifier, str) and identifier, "invalid_envelope")
-        origin = next((o for o in ops if o.bindings.get(transport) == identifier), None)
+        binding = {**DSL, "uri": identifier} if transport == "http" else identifier
+        origin = next((o for o in ops if o.bindings.get(transport) == binding), None)
     else:
         origin = next((o for o in ops if o.name == operation), None)
     require(origin is not None, "unknown_operation")
@@ -92,10 +99,11 @@ def _source(ops, operation, payload, mode):
 
 def _route(source, target, operation, mode, via, payload):
     require(via in (None, "mcp", "http", "uri"), "unavailable_transport")
-    origin, payload = _source(catalog(source), operation, payload, mode)
+    ops = catalog(source)
+    origin, payload = _source(ops, operation, payload, mode)
     require(mode in ("adapt", "pipe"), "unknown_mode")
     match = _match if mode == "adapt" else _pipe
-    dest = match(origin, catalog(target), via)
+    dest = match(origin, ops if source is target else catalog(target), via)
     via = via or next(k for k in ("mcp", "uri", "http") if k in dest.bindings)
     return origin, dest, via, payload
 

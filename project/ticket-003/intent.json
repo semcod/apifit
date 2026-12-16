@@ -1,0 +1,92 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-003",
+  "summary": "Match complete Koru contracts and recognize shared HTTP requests offline",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-003/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "VERSION",
+    "docs/information/apifit.md",
+    "proto/apifit/contracts.py",
+    "proto/apifit/engine.py",
+    "proto/apifit/koru.py",
+    "proto/tests/test_koru.py",
+    "pyproject.toml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "c24bf9a98a34b23086932c364af15ef787a3e7d6",
+    "targetBranch": "main",
+    "outcome": "Match complete Koru contracts and recognize shared HTTP requests offline",
+    "nonGoals": [
+      "No network dispatch, credential handling, enrollment or PyPI upload."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 7,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Cross-check the Koru snapshot before using the NL-API rows. Resolve HTTP messages by the exact registered method, path and process URI.",
+      "components": [
+        {
+          "name": "apifit",
+          "paths": [
+            "VERSION",
+            "docs/information/apifit.md",
+            "proto/apifit/contracts.py",
+            "proto/apifit/engine.py",
+            "proto/apifit/koru.py",
+            "proto/tests/test_koru.py",
+            "pyproject.toml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Accept Koru snapshots and POST envelopes through existing catalog and fit calls."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Restore the previous wheel and pass the NL-API section explicitly."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src:. python -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance"
+        ],
+        "evidence": "Recognize complete Koru snapshots and round trip the shared HTTP route, process URI and MCP requests."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=src:. python -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance"
+        ],
+        "evidence": "Reject inconsistent schema projections, effects or routes and validate the installed package against real Koru contracts."
+      }
+    ]
+  }
+}
