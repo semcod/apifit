@@ -1,0 +1,98 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-004",
+  "summary": "Translate natural language into CLI arguments and POSIX shell previews",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-004/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "VERSION",
+    "docs/information/apifit.md",
+    "proto/apifit/__init__.py",
+    "proto/apifit/__main__.py",
+    "proto/apifit/ask.py",
+    "proto/apifit/cli_commands.py",
+    "proto/examples/commands.json",
+    "proto/tests/test_ask.py",
+    "pyproject.toml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "64216fce0b1f3bf83d7907fae1dd3dd8d3409b18",
+    "targetBranch": "main",
+    "outcome": "Translate natural language into CLI arguments and POSIX shell previews",
+    "nonGoals": [
+      "No command execution, raw shell fallback, credential handling, external model requests or PyPI upload."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 9,
+      "maxPublicInterfaceChanges": 3,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Match complete Polish and English phrases locally and produce a single argv with a POSIX rendering. Restrict command definitions to local profiles and explicitly trusted registry files.",
+      "components": [
+        {
+          "name": "apifit",
+          "paths": [
+            "VERSION",
+            "docs/information/apifit.md",
+            "proto/apifit/__init__.py",
+            "proto/apifit/__main__.py",
+            "proto/apifit/ask.py",
+            "proto/apifit/cli_commands.py",
+            "proto/examples/commands.json",
+            "proto/tests/test_ask.py",
+            "pyproject.toml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Python ask",
+        "CLI ask",
+        "Opt-in MCP apifit_ask"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Restore the previous wheel and omit the CLI preview tool."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src:. python -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance"
+        ],
+        "evidence": "Translate Polish and English prompts to read-only plans via CLI, library and opt-in MCP, with Lockerless and Koru examples."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=src:. python -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance"
+        ],
+        "evidence": "Reject unknown, conflicting or unsafe inputs without running commands. Verify installed CLI and registry templates."
+      }
+    ]
+  }
+}
