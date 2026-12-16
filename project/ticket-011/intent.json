@@ -1,0 +1,82 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-011",
+  "summary": "Expose a bounded D1 read-operation selector",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-011/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/read_choice.py",
+    "proto/tests/test_read_choice.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "c81d0d7bc49d1f829375b3326b3a66a68ebd9222",
+    "targetBranch": "main",
+    "outcome": "Expose a bounded D1 read-operation selector",
+    "nonGoals": [
+      "Changing existing command surfaces, deployment, package publication and executing operations."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 2,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Provide a reusable read chooser using the existing loopback D1 transport and validated choice response.",
+      "components": [
+        {
+          "name": "apifit",
+          "paths": [
+            "proto/apifit/read_choice.py",
+            "proto/tests/test_read_choice.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add apifit.read_choice.choose_read_operation for pre-admitted operation catalogs."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the additive read chooser module. No state was migrated."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -m pytest -q -p no:cacheprovider"
+        ],
+        "evidence": "Accept exactly an allowed ID from D1 and refuse missing, ambiguous or malformed decisions."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python3 -m pytest -q -p no:cacheprovider"
+        ],
+        "evidence": "Do not pass arguments or execution instructions to the model. Existing conversion behavior remains covered."
+      }
+    ]
+  }
+}
