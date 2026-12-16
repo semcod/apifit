@@ -3,8 +3,6 @@
 import re
 import shlex
 
-from jsonschema import Draft202012Validator
-
 from .cli_commands import compile_cli, fold, match_phrase, template
 from .contracts import catalog
 from .mapping import Incompatible, require
@@ -61,6 +59,8 @@ def _builtin(words):
 
 def koru_command(row, words, values):
     """Bind the Koru description intent to its registered, read-only CLI entry."""
+    from jsonschema import Draft202012Validator
+
     name = row["id"]
     tool = name.removeprefix("semcod.")
     require(

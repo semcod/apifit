@@ -221,3 +221,43 @@ def test_dont_treat_partial_snapshots_as_local_commands():
         ask("show history for f", {"api": registry()})
     with pytest.raises(Incompatible):
         ask("show history for f", {"schema": "wellmanifest.api-registry/v1", "endpoints": [None]})
+
+
+def test_embedded_ask_does_not_load_jsonschema():
+    code = (
+        "import sys, json; from apifit import ask; "
+        "ask('show history for f', json.loads(sys.stdin.read())); "
+        "assert 'jsonschema' not in sys.modules"
+    )
+    subprocess.run(
+        [sys.executable, "-c", code],
+        input=json.dumps(registry()),
+        env={**os.environ, "PYTHONPATH": str(ROOT)},
+        text=True,
+        check=True,
+    )
+
+
+@pytest.mark.parametrize("effects", [["write"], ["read", "process"], ["network"], ["future"], None, "read"])
+def test_conflicting_effects(effects):
+    doc = registry()
+    doc["endpoints"][0]["effects"] = effects
+    with pytest.raises(Incompatible, match="read_only_required"):
+        ask("show history for f", doc)
+
+
+def test_confirmable_actions_are_not_implicitly_read_only():
+    doc = registry()
+    doc["endpoints"][0]["requiresConfirmation"] = True
+    with pytest.raises(Incompatible, match="confirmation_required"):
+        ask("show history for f", doc)
+
+
+def test_question_mark_on_a_registered_phrase():
+    doc = registry()
+    row = doc["endpoints"][0]
+    row["nlIntents"] = [{"lang": "pl", "phrases": ["co potrafisz?"]}]
+    row["parameters"] = []
+    row["effects"] = ["read"]
+    row["cli"]["commandTemplate"] = "git help"
+    assert ask("Co potrafisz?", doc) == ask("co potrafisz", doc)

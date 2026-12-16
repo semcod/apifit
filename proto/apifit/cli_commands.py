@@ -23,7 +23,8 @@ def _slot(word):
 def _capture(phrase, words):
     """Only whole-word slots bind, with a final slot allowed to span several words."""
     require(isinstance(phrase, str) and phrase.strip(), "invalid_phrase")
-    parts = phrase.split()
+    parts = phrase.strip().removesuffix("?").split()
+    require(parts, "invalid_phrase")
     require(_slot(parts[0]) is None, "invalid_phrase")
     if len(words) < len(parts) or (len(words) > len(parts) and not _slot(parts[-1])):
         return None
@@ -76,6 +77,9 @@ def template(cli):
 def compile_cli(row, values):
     """Require a one-to-one mapping between parameters, slots and values."""
     require(row.get("readOnly") is True, "read_only_required")
+    effects = row.get("effects", [])
+    require(isinstance(effects, list) and all(e in ("pure", "read") for e in effects), "read_only_required")
+    require(row.get("requiresConfirmation", False) is False, "confirmation_required")
     require(row.get("protocol") == "cli", "unsupported_binding")
     parts = template(row["cli"])
     specs = row.get("parameters", [])

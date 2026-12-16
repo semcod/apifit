@@ -232,3 +232,9 @@ def test_flatten_with_fields_is_one_request(monkeypatch):
     result = prepare(b'{"name":{"x":1}}', "json", prompt="Spłaszcz zagnieżdżone pola", log=log)
     assert json.loads(result) == [{"name.x": 1}]
     assert json.loads(log.getvalue().splitlines()[1])["source"] == "apifit.prepare.d1_2b"
+
+
+def test_provider_error_overrides_apparent_decision(monkeypatch):
+    monkeypatch.setattr(decision, "_request", lambda _: {**answer(), "error": {"message": "failed"}})
+    with pytest.raises(Incompatible, match="invalid_decision"):
+        prepare(CSV, "csv", prompt="convert to JSON")

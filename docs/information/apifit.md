@@ -1,5 +1,5 @@
 ---
-{"schema":"wellmanifest.docs/document/v1","id":"apifit","kind":"information","version":2,"title":"apifit v1 compatibility profile","status":"draft","owner":"semcod/apifit","scope":"repository","created":"2026-12-16","updated":"2026-12-16","review_after":"2027-06-16","source_revision":"0a85834add54dc951a09b743277745704a36a3db","affected_repositories":["semcod/apifit"],"evidence":["https://github.com/semcod/apifit/blob/c24bf9a98a34b23086932c364af15ef787a3e7d6/proto/tests/test_fit.py","https://github.com/semcod/koru/blob/d42ca808aff91838b93d3cf475e68d8b9843bd93/src/koruapi/semcod_protocol.py","https://github.com/wellmanifest/nl-api-llm/blob/35b9ae41d083fb5ae448a338fe5fd51e69bcba68/standard/nl_api_models.py","https://github.com/semcod/apifit/blob/0a85834add54dc951a09b743277745704a36a3db/proto/tests/test_prepare.py"]}
+{"schema":"wellmanifest.docs/document/v1","id":"apifit","kind":"information","version":3,"title":"apifit v1 compatibility profile","status":"draft","owner":"semcod/apifit","scope":"repository","created":"2026-12-16","updated":"2026-12-16","review_after":"2027-06-16","source_revision":"0da38c027f5405d15c329f3d3759426c1e7a6a88","affected_repositories":["semcod/apifit"],"evidence":["https://github.com/semcod/apifit/blob/c24bf9a98a34b23086932c364af15ef787a3e7d6/proto/tests/test_fit.py","https://github.com/semcod/koru/blob/d42ca808aff91838b93d3cf475e68d8b9843bd93/src/koruapi/semcod_protocol.py","https://github.com/wellmanifest/nl-api-llm/blob/35b9ae41d083fb5ae448a338fe5fd51e69bcba68/standard/nl_api_models.py","https://github.com/semcod/apifit/blob/0a85834add54dc951a09b743277745704a36a3db/proto/tests/test_prepare.py","https://github.com/wellmanifest/nl-api-llm/blob/8155cad1059fe3474e489fbd1e09fa1f60509368/schemas/api-registry.schema.json","https://github.com/semcod/apifit/blob/0da38c027f5405d15c329f3d3759426c1e7a6a88/proto/tests/test_ask.py"]}
 ---
 
 # apifit v1 compatibility profile
@@ -147,6 +147,31 @@ exit status 2. In shell mode the diagnostic goes to stderr and stdout is empty.
 Use `-` for a single line from stdin. Prompts are limited to 512 printable
 characters. Matching folds case and Polish accents and normalizes whitespace.
 A trailing question mark is treated as punctuation.
+
+### Embed the matcher in an existing ask interface
+
+Use `apifit.ask(text, registry)` as a local library function. A successful
+preview contains `operation`, `argv` and `executed=false`. Dispatch the
+operation ID through the host's typed query builder. Keep the executable
+and the argument pattern on a local allowlist. Never evaluate `shell`.
+Check negation first. Treat explicit DSL as native input, and keep
+authorization and confirmation in the host. A miss can go to the
+domain parser. A conflicting decision is unsuitable for dispatch.
+
+For a small read-only palette, project just the supported endpoints into
+`wellmanifest.api-registry/v1`. Use `services[].name` and `protocol`,
+`nlIntents[].lang` and `phrases`, an explicit boolean `readOnly`, and an
+unambiguous CLI template. Convert older `locale/examples` at the producer
+boundary. Schema validation alone does not detect contradictory extension
+fields. In 0.4.1 the CLI compiler accepts only `pure` and `read` when
+`effects` is present and rejects requests for confirmation. A trailing
+question mark is optional in both the phrase and the query. A scored
+System One reply with a provider error is rejected for data preparation.
+
+Simple CLI profiles no longer load the JSON Schema validator at startup.
+Schema checks still apply to API fitting and Koru snapshots. Use the private
+distribution from an approved wheel source for pilots. Avoid an untrusted
+public package with a matching name.
 
 ### Add a trusted CLI profile
 

@@ -1,0 +1,94 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-007",
+  "summary": "Reduce ask startup cost and reject conflicting model and CLI declarations",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-007/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "VERSION",
+    "docs/information/apifit.md",
+    "proto/apifit/ask.py",
+    "proto/apifit/cli_commands.py",
+    "proto/apifit/decision.py",
+    "proto/apifit/mapping.py",
+    "proto/tests/test_ask.py",
+    "proto/tests/test_prepare.py",
+    "pyproject.toml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "0da38c027f5405d15c329f3d3759426c1e7a6a88",
+    "targetBranch": "main",
+    "outcome": "Reduce ask startup cost and reject conflicting model and CLI declarations",
+    "nonGoals": [
+      "No user shell execution, remote inference, or PyPI release."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 9,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep the Python ask entry point lightweight for embedded Semcod routers. Validate effects and explicit model errors before accepting an operation.",
+      "components": [
+        {
+          "name": "apifit",
+          "paths": [
+            "VERSION",
+            "docs/information/apifit.md",
+            "proto/apifit/ask.py",
+            "proto/apifit/cli_commands.py",
+            "proto/apifit/decision.py",
+            "proto/apifit/mapping.py",
+            "proto/tests/test_ask.py",
+            "proto/tests/test_prepare.py",
+            "pyproject.toml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Use the previous 0.4.0 wheel."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src:. python -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance"
+        ],
+        "evidence": "Load schema validation only on paths that use it, preserve registry behavior and verify startup costs."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=src:. python -m pytest -q -p no:cacheprovider -p no:wellmanifest_governance"
+        ],
+        "evidence": "Reject a provider error even with a scored choice, and reject contradictory CLI effects. Document the pilot profile."
+      }
+    ]
+  }
+}
