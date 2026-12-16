@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from .koru import registry_bindings, snapshot_api
 from .mapping import Incompatible, require, schema, token
+from .uribus import CATALOG_SCHEMA, ENVELOPE_SCHEMA, catalog_snapshot
 
 
 @dataclass(frozen=True)
@@ -18,6 +19,7 @@ class Operation:
     outputs: dict | None
     read: bool
     bindings: dict
+    observation: dict | None = None
 
 
 def _operation(name, spec, inputs, outputs, read, bindings, validate=schema):
@@ -94,12 +96,29 @@ def _registry(rows):
             yield _mcp(row["mcp"], row, validate)
 
 
+def _uribus(doc):
+    observed = catalog_snapshot(doc)
+    for row in observed["operations"]:
+        yield Operation(
+            row["id"], row["id"], row["inputSchema"], row["outputSchema"], True, {"uribus": row["uri"]},
+            {
+                "catalogDigest": observed["catalogDigest"],
+                "revision": observed["revision"],
+                "expiresAt": observed["expiresAt"],
+                "version": row["version"],
+                "requiredPermissions": row["requiredPermissions"],
+            },
+        )
+
+
 def _parse(doc):
     """Extract operations from one supported catalog representation."""
     from .openapi import http_operation
 
     doc = snapshot_api(doc)
-    if doc.get("schema") == "wellmanifest.api-registry/v1":
+    if doc.get("schema") in (CATALOG_SCHEMA, ENVELOPE_SCHEMA):
+        yield from _uribus(doc)
+    elif doc.get("schema") == "wellmanifest.api-registry/v1":
         yield from _registry(doc["endpoints"])
     elif "openapi" in doc:
         require(doc["openapi"].startswith("3.1."), "unsupported_openapi")
@@ -113,12 +132,12 @@ def _parse(doc):
 
 
 def catalog(doc):
-    """Read an OpenAPI 3.1 document, MCP tools/list result or NL-API registry."""
+    """Read OpenAPI 3.1, MCP, NL-API or UriBus discovery metadata."""
     try:
         ops = list(_parse(doc))
         require(ops, "empty_catalog")
         require(len({o.name for o in ops}) == len(ops), "duplicate_operation")
-        for key in ("mcp", "uri"):
+        for key in ("mcp", "uri", "uribus"):
             names = [o.bindings[key] for o in ops if key in o.bindings]
             require(len(set(names)) == len(names), "duplicate_binding")
         return ops

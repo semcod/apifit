@@ -13,6 +13,8 @@ def _encode(op, via, data):
     binding = op.bindings[via]
     if via == "uri":
         return {"uri": binding, "payload": data}
+    if via == "uribus":
+        return {"uri": binding, "arguments": data, "plan_only": True}
     if via == "http":
         return encode_http(binding, data)
     return {
@@ -23,9 +25,17 @@ def _encode(op, via, data):
     }
 
 
+def _same_operation(origin, target):
+    if "uribus" in origin.bindings or "uribus" in target.bindings:
+        left = origin.bindings.get("uribus") or origin.bindings.get("uri")
+        right = target.bindings.get("uribus") or target.bindings.get("uri")
+        return left == right if left is not None and right is not None else origin.identity == target.identity
+    return token(origin.identity) == token(target.identity)
+
+
 def _match(origin, options, via):
     """Match identities before comparing values. Never infer intent from shape alone."""
-    names = [o for o in options if token(o.identity) == token(origin.identity)]
+    names = [o for o in options if _same_operation(origin, o)]
     if not names:
         names = [
             o
@@ -71,6 +81,9 @@ def _incoming(payload):
         return "http", body["uri"], body["payload"]
     if set(payload) == {"uri", "payload"}:
         return "uri", payload["uri"], payload["payload"]
+    if set(payload) in ({"uri", "arguments"}, {"uri", "arguments", "plan_only"}):
+        require(payload.get("plan_only", True) is True, "invalid_envelope")
+        return "uribus", payload["uri"], payload["arguments"]
     require(
         set(payload) == {"jsonrpc", "id", "method", "params"}
         and payload["jsonrpc"] == "2.0"
@@ -98,13 +111,13 @@ def _source(ops, operation, payload, mode):
 
 
 def _route(source, target, operation, mode, via, payload):
-    require(via in (None, "mcp", "http", "uri"), "unavailable_transport")
+    require(via in (None, "mcp", "http", "uri", "uribus"), "unavailable_transport")
     ops = catalog(source)
     origin, payload = _source(ops, operation, payload, mode)
     require(mode in ("adapt", "pipe"), "unknown_mode")
     match = _match if mode == "adapt" else _pipe
     dest = match(origin, ops if source is target else catalog(target), via)
-    via = via or next(k for k in ("mcp", "uri", "http") if k in dest.bindings)
+    via = via or next(k for k in ("mcp", "uri", "http", "uribus") if k in dest.bindings)
     return origin, dest, via, payload
 
 
@@ -132,6 +145,8 @@ def fit(source, target, operation, payload, *, via=None, reply=None, mode="adapt
         "fields": changes,
         "responseStatus": "unchecked",
     }
+    if dest.observation is not None:
+        result["targetObservation"] = dest.observation
     if reply is not None:
         require(dest.outputs and origin.outputs, "missing_output_schema")
         result["response"], result["responseFields"] = translate(

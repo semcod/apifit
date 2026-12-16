@@ -1,0 +1,90 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-010",
+  "summary": "Adapt verified UriBus discovery contracts without executing operations",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-010/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/information/uribus-catalog.md",
+    "proto/apifit/__main__.py",
+    "proto/apifit/contracts.py",
+    "proto/apifit/engine.py",
+    "proto/apifit/uribus.py",
+    "proto/tests/test_uribus.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "5a061c0903c808bcf8b469d65922070448f3e08e",
+    "targetBranch": "main",
+    "outcome": "Adapt verified UriBus discovery contracts without executing operations",
+    "nonGoals": [
+      "Do not fetch catalog origin, obtain grants, execute operations, change CoTutorial or release on PyPI."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 9,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Fit an exact UriBus read binding from the URTLog discovery snapshot and preserve expiry, digest and version in the preview.",
+      "components": [
+        {
+          "name": "apifit",
+          "paths": [
+            "docs/information/uribus-catalog.md",
+            "proto/apifit/__main__.py",
+            "proto/apifit/contracts.py",
+            "proto/apifit/engine.py",
+            "proto/apifit/uribus.py",
+            "proto/tests/test_uribus.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add UriBus catalog and request support to the existing fit contract."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the additive read-only parser and transport preview. No state was migrated."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -m pytest -q -p no:cacheprovider"
+        ],
+        "evidence": "Fit an exact UriBus read binding from the URTLog discovery snapshot and preserve expiry, digest and version in the preview."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python3 -m pytest -q -p no:cacheprovider"
+        ],
+        "evidence": "Reject expired, tampered, replayed and disallowed catalog entries through the established API and CLI."
+      }
+    ]
+  }
+}

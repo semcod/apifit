@@ -126,7 +126,7 @@ def _arguments():
     command = commands.add_parser("fit")
     for arg in ("source", "target", "operation", "payload"):
         command.add_argument(arg)
-    command.add_argument("--via", choices=["mcp", "uri", "http"])
+    command.add_argument("--via", choices=["mcp", "uri", "http", "uribus"])
     command.add_argument("--mode", choices=["adapt", "pipe"], default="adapt")
     command.add_argument("--reply")
     return parser, parser.parse_args()
