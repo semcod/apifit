@@ -27,7 +27,7 @@
   "conflictsWith": [],
   "integrationTicket": null,
   "delivery": {
-    "acceptedBaseSha": "b625a32453ca93392106c480b9b7c3347e501921",
+    "acceptedBaseSha": "88bd0f627f56018442621585facc523b1320f656",
     "targetBranch": "main",
     "outcome": "Prepare scoped discovery requests through native contracts and verify the three-service pilot",
     "nonGoals": [

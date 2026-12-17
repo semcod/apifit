@@ -24,3 +24,7 @@ contracts in [the scoped routing documentation](../../docs/information/scoped-ro
 The local suite passed 204 tests. Cotutorial recorded a completed run with
 three read probes. Cross-repository reporting follows
 [subactor/docs#257](https://github.com/subactor/docs/issues/257).
+
+Continuation authorized in the same session. The pilot merged in #13.
+The remaining change binds the CLI subprocess to the source root and records
+local grant and lease checks from the current main base.
