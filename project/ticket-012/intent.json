@@ -1,0 +1,92 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-012",
+  "summary": "Route scoped discovery across REST MCP URI and CLI",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-012/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/README.md",
+    "docs/information/scoped-routing.md",
+    "proto/apifit/__main__.py",
+    "proto/apifit/scoped_route.py",
+    "proto/examples/scoped-discovery.json",
+    "proto/tests/test_scoped_route.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "b625a32453ca93392106c480b9b7c3347e501921",
+    "targetBranch": "main",
+    "outcome": "Prepare scoped discovery requests through native contracts and verify the three-service pilot",
+    "nonGoals": [
+      "Changes to production grants, delivery surfaces, or deployment."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 60,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 6,
+      "maxPublicInterfaceChanges": 2,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep Scope and URLNI resolution in a trusted ApiFit sidecar and prepare requests using existing adapters.",
+      "components": [
+        {
+          "name": "apifit",
+          "paths": [
+            "proto/apifit/scoped_route.py",
+            "proto/apifit/__main__.py",
+            "proto/examples/scoped-discovery.json",
+            "proto/tests/test_scoped_route.py",
+            "docs/README.md",
+            "docs/information/scoped-routing.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add scoped routing to the CLI and opt-in ApiFit MCP discovery."
+      ],
+      "dataChanges": [
+        "Add a versioned offline registry example."
+      ],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the additive subcommand, MCP tool and registry example."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -m pytest -q -p no:cacheprovider"
+        ],
+        "evidence": "Exact Scope and URLNI lookup and explicit transport selection."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python3 -m pytest -q -p no:cacheprovider"
+        ],
+        "evidence": "Fixture routes TellMesh, Lockerless and Cotutorial through declared contracts and rejects missing or conflicting bindings."
+      }
+    ]
+  }
+}
