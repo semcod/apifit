@@ -1,0 +1,142 @@
+{
+  "schema": "apifit/scoped-registry/v1",
+  "operations": [
+    {
+      "address": {
+        "schema": "wellmanifest.urlni/address/v1",
+        "scope": "scope://example.org/acme/inference/lab",
+        "url": "https://tellmesh.com",
+        "urn": "urn:example:device:node-01",
+        "uri": "proc://device/node-01/llm/models/v1"
+      },
+      "effect": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "bindings": {
+        "uri": true,
+        "cli": {
+          "cli": {
+            "commandTemplate": "tellmesh-node llm-bridge models"
+          }
+        }
+      }
+    },
+    {
+      "address": {
+        "schema": "wellmanifest.urlni/address/v1",
+        "scope": "scope://example.org/acme/inference/lab",
+        "url": "https://lockerless.com",
+        "urn": "urn:example:vault:acme",
+        "uri": "proc://lockerless/secrets/list"
+      },
+      "effect": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "bindings": {
+        "http": {
+          "operation": "secret.list",
+          "contract": {
+            "openapi": "3.1.0",
+            "paths": {
+              "/api/v1/secrets": {
+                "get": {
+                  "operationId": "secret.list"
+                }
+              }
+            }
+          }
+        },
+        "mcp": {
+          "operation": "lockerless_secret_list",
+          "stdio": {
+            "commandTemplate": "lockerless mcp"
+          },
+          "contract": {
+            "tools": [
+              {
+                "name": "lockerless_secret_list",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                },
+                "annotations": {
+                  "readOnlyHint": true
+                }
+              }
+            ]
+          }
+        },
+        "uri": true,
+        "cli": {
+          "cli": {
+            "commandTemplate": "lockerless uri proc://lockerless/secrets/list"
+          }
+        }
+      }
+    },
+    {
+      "address": {
+        "schema": "wellmanifest.urlni/address/v1",
+        "scope": "scope://example.org/acme/inference/lab",
+        "url": "https://api.cotutorial.com",
+        "urn": "urn:example:catalog:cotutorial",
+        "uri": "proc://cotutorial/catalog/federated/v1"
+      },
+      "effect": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "bindings": {
+        "http": {
+          "operation": "catalog.federated",
+          "contract": {
+            "openapi": "3.1.0",
+            "paths": {
+              "/v1/catalog": {
+                "get": {
+                  "operationId": "catalog.federated"
+                }
+              }
+            }
+          }
+        },
+        "mcp": {
+          "operation": "cotutorial.catalog",
+          "endpoint": "/mcp",
+          "contract": {
+            "tools": [
+              {
+                "name": "cotutorial.catalog",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "format": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "annotations": {
+                  "readOnlyHint": true
+                }
+              }
+            ]
+          }
+        },
+        "cli": {
+          "cli": {
+            "commandTemplate": "curl --fail --silent --show-error https://api.cotutorial.com/v1/catalog"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from . import Incompatible, ask, fit, prepare
+from .scoped_route import TRANSPORTS, route
 from .version_probe import probe
 
 
@@ -24,7 +25,7 @@ def _load(name):
         return json.load(file, object_pairs_hook=_unique)
 
 
-def serve(commands=False):
+def serve(commands=False, scoped_routing=False):
     """Expose the same offline operation via the optional MCP SDK."""
     from mcp.server.fastmcp import FastMCP
     from mcp.types import ToolAnnotations
@@ -56,6 +57,16 @@ def serve(commands=False):
         def apifit_ask(prompt: str) -> dict[str, Any]:
             """Preview a built-in Polish or English command. Never execute it."""
             return ask(prompt)
+
+    if scoped_routing:
+
+        @server.tool(
+            annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False),
+            structured_output=True,
+        )
+        def apifit_route(registry: dict, address: dict, payload: dict, via: str) -> dict[str, Any]:
+            """Prepare a scoped read request from a trusted local registry."""
+            return route(registry, address, payload, via=via)
 
     server.run(transport="stdio")
 
@@ -107,6 +118,7 @@ def _arguments():
     mcp.add_argument(
         "--commands", action="store_true", help="Also expose the built-in apifit_ask preview tool"
     )
+    mcp.add_argument("--scoped-routing", action="store_true", help="Also expose apifit_route")
     preview = commands.add_parser(
         "ask",
         help="Translate a prompt into a shell preview",
@@ -129,7 +141,31 @@ def _arguments():
     command.add_argument("--via", choices=["mcp", "uri", "http", "uribus"])
     command.add_argument("--mode", choices=["adapt", "pipe"], default="adapt")
     command.add_argument("--reply")
+    routing = commands.add_parser("route", help="Prepare a scoped request from a trusted registry")
+    routing.add_argument("registry", help="Local scoped registry JSON")
+    routing.add_argument("address", help="URLNI address JSON or - for stdin")
+    routing.add_argument("payload", nargs="?", help="Operation arguments JSON, defaults to an empty object")
+    routing.add_argument("--via", choices=TRANSPORTS, required=True)
     return parser, parser.parse_args()
+
+
+def _request(args):
+    if args.command == "route":
+        if [args.registry, args.address, args.payload].count("-") > 1:
+            raise Incompatible("multiple_stdin")
+        payload = _load(args.payload) if args.payload is not None else {}
+        return route(_load(args.registry), _load(args.address), payload, via=args.via)
+    if [args.source, args.target, args.payload, args.reply].count("-") > 1:
+        raise Incompatible("multiple_stdin")
+    return fit(
+        _load(args.source),
+        _load(args.target),
+        args.operation,
+        _load(args.payload),
+        mode=args.mode,
+        via=args.via,
+        reply=_load(args.reply) if args.reply else None,
+    )
 
 
 def main():
@@ -141,21 +177,11 @@ def main():
         return _ask(args)
     if args.command == "mcp":
         try:
-            return serve(args.commands)
+            return serve(args.commands, args.scoped_routing)
         except ImportError:
             parser.error("Install apifit[mcp] to enable stdio")
     try:
-        if [args.source, args.target, args.payload, args.reply].count("-") > 1:
-            raise Incompatible("multiple_stdin")
-        result = fit(
-            _load(args.source),
-            _load(args.target),
-            args.operation,
-            _load(args.payload),
-            mode=args.mode,
-            via=args.via,
-            reply=_load(args.reply) if args.reply else None,
-        )
+        result = _request(args)
         print(json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2))
         return 0
     except Incompatible as exc:
