@@ -1,0 +1,75 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-013",
+  "summary": "Verify share read offers against the scoped operation registry",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-013/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/share_reads.py",
+    "proto/tests/test_share_reads.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "a60d38b02b7b24675fcb0d3ed4cd5d45a8cbc556",
+    "targetBranch": "main",
+    "outcome": "Bind selected share reads to a host-owned scoped registry without dispatch.",
+    "nonGoals": [
+      "Production grant issuance, network resolution, and standard publication."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 2,
+      "maxPublicInterfaceChanges": 2,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Apply the existing exact scoped registry lookup to the distinct resource and action pairs proposed by a share.",
+      "components": [
+        {
+          "name": "apifit",
+          "paths": [
+            "proto/apifit/share_reads.py",
+            "proto/tests/test_share_reads.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add the share read binding function and Python module CLI."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the additive share read module and its tests."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -m pytest -q -p no:cacheprovider"
+        ],
+        "evidence": "Accept exact scoped read pairs and reject missing, ambiguous or non-read operations."
+      }
+    ]
+  }
+}
