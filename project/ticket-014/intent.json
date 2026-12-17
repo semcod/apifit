@@ -1,0 +1,75 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-014",
+  "summary": "Reject credential values in scoped URLNI addresses",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P2",
+    "origin": "regression"
+  },
+  "allowedPaths": [
+    "project/ticket-014/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/scoped_route.py",
+    "proto/tests/test_urlni_credential_boundaries.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "77cfed8303d84ea4ebc1edf2699d8a5750aa668a",
+    "targetBranch": "main",
+    "outcome": "Refuse recognized credential markers in scoped URLNI addresses before preparing requests.",
+    "nonGoals": [
+      "Runtime grant issuance and secret storage."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 2,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Enforce the boundary at the address validator reused by routing and share bindings.",
+      "components": [
+        {
+          "name": "apifit",
+          "paths": [
+            "proto/apifit/scoped_route.py",
+            "proto/tests/test_urlni_credential_boundaries.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Return credential_in_address for known credential markers."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the address validation change and its regression tests."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -m pytest -q -p no:cacheprovider"
+        ],
+        "evidence": "Synthetic fixtures exercise both public preparation paths and CLI diagnostics."
+      }
+    ]
+  }
+}

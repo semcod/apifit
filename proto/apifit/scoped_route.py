@@ -3,7 +3,7 @@
 import ipaddress
 import re
 import shlex
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from .cli_commands import compile_cli
 from .contracts import catalog
@@ -19,10 +19,13 @@ _URN_ATOM = r"(?:[A-Za-z0-9._~!$&'()*+,;=:@-]|%[0-9A-F]{2})"
 _URN = rf"urn:[a-z0-9][a-z0-9-]{{0,30}}[a-z0-9]:{_URN_ATOM}(?:{_URN_ATOM}|/)*"
 _PROC = r"proc://[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9._~+:-]+)+"
 _PATH = r"/(?!/)[A-Za-z0-9._~/-]*"
+_CREDENTIAL_MARKER = r"(?:pa_at_|pa_sess_|lk_svc_|lk_sess_|lk_exec_|tmrcpt1\.|sk-)"
+_CREDENTIAL_COMPONENT = re.compile(rf"(?:^|[/@:]){_CREDENTIAL_MARKER}")
+_CREDENTIAL_HOST_LABEL = re.compile(rf"(?:^|\.){_CREDENTIAL_MARKER}")
 
 
 def _origin(value):
-    """Validate an origin before carrying it into a transport request."""
+    """Return the host of a validated origin."""
     require(
         re.fullmatch(r"https?://(?:[A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])(?::[0-9]{1,5})?", value),
         "invalid_origin",
@@ -34,6 +37,7 @@ def _origin(value):
         ipaddress.ip_address(host)
     else:
         require(all(re.fullmatch(_LABEL, label) for label in host.split(".")), "invalid_origin")
+    return host
 
 
 def _address(value):
@@ -53,7 +57,15 @@ def _address(value):
         re.fullmatch(_PROC, value["uri"]) and not {".", ".."}.intersection(uri_parts),
         "invalid_action",
     )
-    _origin(value["url"])
+    origin_host = _origin(value["url"])
+    require(
+        not any(_CREDENTIAL_HOST_LABEL.search(host) for host in (scope_domain, origin_host))
+        and not any(
+            _CREDENTIAL_COMPONENT.search(component)
+            for component in (value["scope"], unquote(value["urn"]), value["uri"])
+        ),
+        "credential_in_address",
+    )
     return value
 
 
