@@ -8,7 +8,8 @@ import pytest
 from apifit import Incompatible
 from apifit.scoped_route import route
 
-EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "scoped-discovery.json"
+SOURCE = Path(__file__).resolve().parents[1]
+EXAMPLE = SOURCE / "examples" / "scoped-discovery.json"
 
 
 @pytest.fixture
@@ -95,8 +96,8 @@ def test_cli_route_entry_point(registry, tmp_path):
     addr = tmp_path / "address.json"
     addr.write_text(json.dumps(registry["operations"][0]["address"]))
     args = [sys.executable, "-m", "apifit", "route", str(EXAMPLE), str(addr), "-", "--via", "cli"]
-    p = subprocess.run(args, input="{}", text=True, capture_output=True, check=True)
+    p = subprocess.run(args, cwd=SOURCE, input="{}", text=True, capture_output=True, check=True)
     assert json.loads(p.stdout)["request"]["shell"] == "tellmesh-node llm-bridge models"
     args = [sys.executable, "-m", "apifit", "route", str(EXAMPLE), "-", "--via", "cli"]
-    p = subprocess.run(args, input=addr.read_text(), text=True, capture_output=True, check=True)
+    p = subprocess.run(args, cwd=SOURCE, input=addr.read_text(), text=True, capture_output=True, check=True)
     assert json.loads(p.stdout)["executed"] is False
