@@ -1,0 +1,89 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-015",
+  "summary": "Provide shared context bound CLI previews",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-015/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/context.py",
+    "proto/tests/test_context.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "23ba70e6f71d0df694f1fffb014e97de8d7c4230",
+    "targetBranch": "main",
+    "outcome": "Bind declared host context to an exact read or proposal CLI preview without executing a command.",
+    "nonGoals": [
+      "Runtime authorization, dispatch, or changes to existing ask() behavior."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxAffectedComponents": 1,
+      "maxImplementationFiles": 2,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Reuse the existing ApiFit ask and CLI scalar validation from a disjoint additive context module; require explicit typed context declarations.",
+      "components": [
+        {
+          "name": "apifit",
+          "paths": [
+            "proto/apifit/context.py",
+            "proto/tests/test_context.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add Python apifit.context.ask_context(prompt, registry, context)."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the additive context module and its tests."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q -p no:cacheprovider"
+        ],
+        "evidence": "Typed arguments and original contract preserved."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest -q -p no:cacheprovider"
+        ],
+        "evidence": "Reject context collisions, unknown parameters, and nonread effects."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "python -m pytest -q -p no:cacheprovider"
+        ],
+        "evidence": "All 237 tests passed plus real GitEv profile preview."
+      }
+    ]
+  }
+}
