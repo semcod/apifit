@@ -1,0 +1,75 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-022",
+  "summary": "Add field, unit, error, and effect comparison with no-fit option (AP-01)",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P0",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-022/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/field_compare.py",
+    "proto/tests/test_field_compare.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "d1df9d3e05e65709024f8c5011b8f47c650219f3",
+    "targetBranch": "main",
+    "outcome": "Add field, unit, requiredness, error, and effect contract comparison returning mapped, review_required, or no_fit (AP-01).",
+    "nonGoals": [
+      "No live LLM calls, network dispatch, runtime deployment, or authority escalation."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add field, unit, requiredness, error, and effect contract comparison returning mapped, review_required, or no_fit (AP-01).",
+      "components": [
+        {
+          "name": "field_compare",
+          "paths": [
+            "proto/apifit/field_compare.py",
+            "proto/tests/test_field_compare.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add proto/apifit/field_compare.py (compare_contracts)."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -m unittest proto/tests/test_field_compare.py"
+        ],
+        "evidence": "proto/tests/test_field_compare.py"
+      }
+    ]
+  }
+}

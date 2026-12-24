@@ -1,0 +1,86 @@
+"""Tests for field, unit, requiredness, error, and effect comparison with no-fit (AP-01)."""
+from __future__ import annotations
+
+import copy
+import sys
+import unittest
+from pathlib import Path
+
+PROTO_ROOT = Path(__file__).resolve().parents[1]
+if str(PROTO_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROTO_ROOT))
+
+from apifit.field_compare import compare_contracts  # noqa: E402
+
+
+def _pair() -> tuple[dict, dict]:
+    source = {
+        "fields": {
+            "price_cents": {
+                "type": "integer",
+                "unit": "USD_cent",
+                "required": True,
+                "price_impact": True,
+            },
+            "item_id": {"type": "string", "unit": "id", "required": True},
+        },
+        "errors": ["INVALID_INPUT", "NOT_FOUND"],
+        "effects": {"read_only": True, "side_effects": []},
+    }
+    target = {
+        "fields": {
+            "priceCents": {
+                "type": "integer",
+                "unit": "USD_cent",
+                "required": True,
+                "price_impact": True,
+            },
+            "itemId": {"type": "string", "unit": "id", "required": True},
+        },
+        "errors": ["INVALID_INPUT", "NOT_FOUND"],
+        "effects": {"read_only": True, "side_effects": []},
+    }
+    return source, target
+
+
+class FieldCompareTests(unittest.TestCase):
+    def test_compatible_pair_maps_cleanly_without_mutation(self) -> None:
+        src, dst = _pair()
+        before = copy.deepcopy((src, dst))
+        result = compare_contracts(src, dst)
+        self.assertEqual(before, (src, dst))
+        self.assertEqual(result["decision"], "mapped")
+        self.assertEqual(result["differences"], [])
+        self.assertEqual(len(result["mappings"]), 2)
+        self.assertIs(result["auto_apply_allowed"], False)
+
+    def test_material_price_unit_or_effect_difference_requires_justification_or_no_fit(self) -> None:
+        src, dst = _pair()
+        dst["fields"]["priceCents"]["unit"] = "EUR_cent"
+        no_fit = compare_contracts(src, dst)
+        self.assertEqual(no_fit["decision"], "no_fit")
+        self.assertEqual(no_fit["unjustified_material_count"], 1)
+
+        reviewed = compare_contracts(
+            src,
+            dst,
+            justifications={"field:price_cents": "explicit FX conversion approved by owner"},
+        )
+        self.assertEqual(reviewed["decision"], "review_required")
+        self.assertEqual(reviewed["unjustified_material_count"], 0)
+        self.assertIs(reviewed["auto_apply_allowed"], False)
+
+        eff_src, eff_dst = _pair()
+        eff_dst["effects"] = {"read_only": False, "side_effects": ["charge_card"]}
+        self.assertEqual(compare_contracts(eff_src, eff_dst)["decision"], "no_fit")
+
+        req_src, req_dst = _pair()
+        req_dst["fields"]["itemId"]["required"] = False
+        req_dst["errors"] = ["INVALID_INPUT"]
+        diff_res = compare_contracts(req_src, req_dst)
+        self.assertEqual(diff_res["decision"], "no_fit")
+        self.assertEqual(diff_res["unjustified_material_count"], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
