@@ -1,0 +1,75 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-023",
+  "summary": "Add declarative dual-transport adapter parity check (AP-02)",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-023/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/declarative_adapter.py",
+    "proto/tests/test_declarative_adapter.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "3229eaf6fd960e6e57f5b3b98dca2d73152f52a3",
+    "targetBranch": "main",
+    "outcome": "Add declarative dual-transport adapter parity check blocking production PII from SLM and never refactoring on uncertainty (AP-02).",
+    "nonGoals": [
+      "No live LLM calls, network dispatch, secret access, or runtime deployment."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add declarative dual-transport adapter parity check blocking production PII from SLM and never refactoring on uncertainty (AP-02).",
+      "components": [
+        {
+          "name": "ticket-023",
+          "paths": [
+            "proto/apifit/declarative_adapter.py",
+            "proto/tests/test_declarative_adapter.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add proto/apifit/declarative_adapter.py."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=proto pytest -q proto/tests/test_declarative_adapter.py"
+        ],
+        "evidence": "proto/tests/test_declarative_adapter.py"
+      }
+    ]
+  }
+}
