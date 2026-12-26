@@ -62,8 +62,11 @@ def compare_contracts(
         dst_name, dst_meta = dst_fields[key]
         aspect = f"field:{src_name}"
         mismatches: list[str] = []
-        for attr in ("type", "unit", "required"):
+        for attr in ("type", "unit", "required", "format"):
             if src_meta.get(attr) != dst_meta.get(attr):
+                mismatches.append(attr)
+        for attr in ("price_impact", "effect_impact"):
+            if bool(src_meta.get(attr)) != bool(dst_meta.get(attr)):
                 mismatches.append(attr)
         if mismatches:
             material = bool(
@@ -74,6 +77,9 @@ def compare_contracts(
                 or "unit" in mismatches
                 or "type" in mismatches
                 or "required" in mismatches
+                or "format" in mismatches
+                or "price_impact" in mismatches
+                or "effect_impact" in mismatches
             )
             differences.append(
                 {

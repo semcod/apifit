@@ -81,6 +81,25 @@ class FieldCompareTests(unittest.TestCase):
         self.assertEqual(diff_res["decision"], "no_fit")
         self.assertEqual(diff_res["unjustified_material_count"], 2)
 
+        imp_src, imp_dst = _pair()
+        imp_dst["fields"]["itemId"]["effect_impact"] = True
+        imp_res = compare_contracts(imp_src, imp_dst)
+        self.assertEqual(imp_res["decision"], "no_fit")
+        self.assertEqual(imp_res["unjustified_material_count"], 1)
+        self.assertIn("effect_impact", imp_res["differences"][0]["attributes"])
+
+        price_src, price_dst = _pair()
+        price_dst["fields"]["priceCents"]["price_impact"] = False
+        price_res = compare_contracts(price_src, price_dst)
+        self.assertEqual(price_res["decision"], "no_fit")
+        self.assertIn("price_impact", price_res["differences"][0]["attributes"])
+
+        fmt_src, fmt_dst = _pair()
+        fmt_src["fields"]["item_id"]["format"] = "uuid"
+        fmt_res = compare_contracts(fmt_src, fmt_dst)
+        self.assertEqual(fmt_res["decision"], "no_fit")
+        self.assertIn("format", fmt_res["differences"][0]["attributes"])
+
 
 if __name__ == "__main__":
     unittest.main()
