@@ -12,6 +12,27 @@ SCHEMA = "semcod.apifit.declarative-adapter/v1"
 ALLOWED_CLASSIFICATIONS = frozenset({"synthetic_neutral", "synthetic", "synthetic_fixture"})
 
 
+# The flat contract dialect must not silently discard validation keywords.
+FIELD_KEYWORDS = ("type", "enum", "format", "x-apifit-key", "x-apifit-message")
+SUPPORTED_FIELDS = frozenset(FIELD_KEYWORDS) | {"unit", "required", "price_impact", "effect_impact"}
+
+
+def _require_format(name: str, field: str) -> None:
+    """Require a registered format checker before relying on JSON Schema validation."""
+    from jsonschema import FormatChecker
+
+    checker = FormatChecker()
+    if not isinstance(name, str) or name not in checker.checkers:
+        raise Incompatible("unsupported_format", f"fields/{field}/format")
+    # Exercise both acceptance and rejection because registration alone can be ineffective.
+    if name == "date-time" and (
+        not checker.conforms("2024-02-29T12:00:00Z", name)
+        or checker.conforms("2026-02-30T12:00:00Z", name)
+        or checker.conforms("2026-02-28T12:00:00", name)
+    ):
+        raise Incompatible("unsupported_format", f"fields/{field}/format")
+
+
 def _contract_to_schema(spec: dict[str, Any]) -> dict[str, Any]:
     fields = spec.get("fields", {})
     if not isinstance(fields, dict):
@@ -21,15 +42,19 @@ def _contract_to_schema(spec: dict[str, Any]) -> dict[str, Any]:
     for name, meta in fields.items():
         if not isinstance(meta, dict):
             raise Incompatible("invalid_contract", f"fields/{name}")
-        prop: dict[str, Any] = {}
-        if "type" in meta:
-            prop["type"] = meta["type"]
-        if "format" in meta:
-            prop["format"] = meta["format"]
+        if meta.keys() - SUPPORTED_FIELDS:
+            raise Incompatible("unsupported_keyword", f"fields/{name}")
+        prop = {key: meta[key] for key in FIELD_KEYWORDS if key in meta}
+        if "x-apifit-message" in meta:
+            message = meta["x-apifit-message"]
+            if not isinstance(message, str) or not message.strip():
+                raise Incompatible("invalid_contract", f"fields/{name}/x-apifit-message")
         if "unit" in meta:
             prop["x-apifit-unit"] = meta["unit"]
-        if "x-apifit-key" in meta:
-            prop["x-apifit-key"] = meta["x-apifit-key"]
+        if "format" in meta:
+            if meta.get("type") != "string":
+                raise Incompatible("invalid_contract", f"fields/{name}/format")
+            _require_format(meta["format"], name)
         properties[name] = prop
         if meta.get("required"):
             required.append(name)

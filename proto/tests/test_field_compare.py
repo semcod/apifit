@@ -100,6 +100,38 @@ class FieldCompareTests(unittest.TestCase):
         self.assertEqual(fmt_res["decision"], "no_fit")
         self.assertIn("format", fmt_res["differences"][0]["attributes"])
 
+    def test_vocabulary_and_message_are_material_even_without_impact_flags(self) -> None:
+        key = "x-apifit-message"
+        for left, right, attr in (
+            ({"enum": ["joined", "left"]}, {"enum": ["idle", "active"]}, "enum"),
+            ({"enum": ["joined", "left"]}, {"enum": ["joined", "held"]}, "enum"),
+            ({"enum": ["joined"]}, {}, "enum"),
+            ({}, {"enum": ["joined"]}, "enum"),
+            ({"enum": [True]}, {"enum": [1]}, "enum"),
+            ({"enum": []}, {"enum": []}, "enum"),
+            ({"enum": ["left", "left"]}, {"enum": ["left", "left"]}, "enum"),
+            ({key: "room.finished"}, {key: "call_leg.hangup"}, key),
+            ({key: "room.finished"}, {}, key),
+            ({}, {key: "room.finished"}, key),
+        ):
+            with self.subTest(left=left, right=right):
+                src, dst = _pair()
+                src["fields"]["item_id"].update(left)
+                dst["fields"]["itemId"].update(right)
+                original = copy.deepcopy((src, dst))
+                result = compare_contracts(src, dst)
+                self.assertEqual(result["decision"], "no_fit")
+                self.assertEqual(result["differences"][0]["attributes"], [attr])
+                review = compare_contracts(src, dst, justifications={"field:item_id": "manual review"})
+                self.assertEqual(review["decision"], "review_required")
+                self.assertEqual((src, dst), original)
+
+    def test_vocabulary_order_is_irrelevant_for_json_values(self) -> None:
+        src, dst = _pair()
+        src["fields"]["item_id"]["enum"] = ["left", "joined"]
+        dst["fields"]["itemId"]["enum"] = ["joined", "left"]
+        self.assertEqual(compare_contracts(src, dst)["decision"], "mapped")
+
 
 if __name__ == "__main__":
     unittest.main()
