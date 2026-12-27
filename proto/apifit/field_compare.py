@@ -9,6 +9,19 @@ from .mapping import require, token
 SCHEMA = "semcod.apifit.contract-comparison/v1"
 
 
+def _same_enum(left: Any, right: Any) -> bool:
+    """Compare unordered vocabularies with JSON Schema equality (true differs from 1)."""
+    from jsonschema import Draft202012Validator
+
+    if not isinstance(left, list) or not isinstance(right, list) or len(left) != len(right):
+        return False
+    vocabulary = Draft202012Validator({"minItems": 1, "uniqueItems": True})
+    if not vocabulary.is_valid(left) or not vocabulary.is_valid(right):
+        return False
+    allowed = Draft202012Validator({"enum": right})
+    return all(allowed.is_valid(value) for value in left)
+
+
 def _field_index(spec: dict[str, Any]) -> dict[str, tuple[str, dict[str, Any]]]:
     fields = spec.get("fields", {})
     require(isinstance(fields, dict), "invalid_contract", "fields")
@@ -62,25 +75,16 @@ def compare_contracts(
         dst_name, dst_meta = dst_fields[key]
         aspect = f"field:{src_name}"
         mismatches: list[str] = []
-        for attr in ("type", "unit", "required", "format"):
+        for attr in ("type", "unit", "required", "format", "x-apifit-message"):
             if src_meta.get(attr) != dst_meta.get(attr):
                 mismatches.append(attr)
+        if "enum" in src_meta or "enum" in dst_meta:
+            if not _same_enum(src_meta.get("enum"), dst_meta.get("enum")):
+                mismatches.append("enum")
         for attr in ("price_impact", "effect_impact"):
             if bool(src_meta.get(attr)) != bool(dst_meta.get(attr)):
                 mismatches.append(attr)
         if mismatches:
-            material = bool(
-                src_meta.get("price_impact")
-                or dst_meta.get("price_impact")
-                or src_meta.get("effect_impact")
-                or dst_meta.get("effect_impact")
-                or "unit" in mismatches
-                or "type" in mismatches
-                or "required" in mismatches
-                or "format" in mismatches
-                or "price_impact" in mismatches
-                or "effect_impact" in mismatches
-            )
             differences.append(
                 {
                     "aspect": aspect,
@@ -88,7 +92,7 @@ def compare_contracts(
                     "attributes": mismatches,
                     "source": {a: src_meta.get(a) for a in mismatches},
                     "target": {a: dst_meta.get(a) for a in mismatches},
-                    "material": material,
+                    "material": True,
                     "justified": bool(reasons.get(aspect, "").strip()),
                     "justification": reasons.get(aspect),
                 }

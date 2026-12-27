@@ -1,0 +1,94 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-025",
+  "summary": "Preserve AP-01 vocabularies and meaning and AP-02 fixture validation",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-025/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/declarative_adapter.py",
+    "proto/apifit/field_compare.py",
+    "proto/tests/test_declarative_adapter.py",
+    "proto/tests/test_field_compare.py",
+    "pyproject.toml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "8b6cf723e29714f8ed310ac05a83f071bb0c2c6b",
+    "targetBranch": "main",
+    "outcome": "Reject incompatible AP-01 state vocabularies and field meanings before local transport parity. Enforce AP-02 fixture restrictions and RFC 3339 validation with the existing schema translator.",
+    "nonGoals": [
+      "Local synthetic contracts only. Exclude live transports, cloud operations, providers, devices, external publication and registry changes."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 35,
+    "budgets": {
+      "maxImplementationFiles": 5,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 1
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Compare declared enum sets and x-apifit-message labels, preserve both through the existing JSON Schema path, and reject unavailable or ineffective format checks before serialization.",
+      "components": [
+        {
+          "name": "apifit-field-compare",
+          "paths": [
+            "proto/apifit/field_compare.py",
+            "proto/tests/test_field_compare.py"
+          ]
+        },
+        {
+          "name": "apifit-declarative-adapter",
+          "paths": [
+            "proto/apifit/declarative_adapter.py",
+            "proto/tests/test_declarative_adapter.py",
+            "pyproject.toml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the isolated validation change and its dependency."
+    },
+    "runtimeDependencies": [
+      "rfc3339-validator>=0.1.4,<1"
+    ],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q proto/tests/test_field_compare.py proto/tests/test_declarative_adapter.py"
+        ],
+        "evidence": "Disjoint and overlapping vocabularies, field meaning, positive and negative fixture cases and validator availability."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest -q proto/tests",
+          "./project/governance-check.sh --base origin/main --no-cache"
+        ],
+        "evidence": "Full local suite and managed gate with source and tests on the same head."
+      }
+    ]
+  }
+}

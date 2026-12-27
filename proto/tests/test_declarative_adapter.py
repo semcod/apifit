@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 PROTO_ROOT = Path(__file__).resolve().parents[1]
@@ -108,6 +109,71 @@ class DeclarativeAdapterTests(unittest.TestCase):
         )
         self.assertIs(res["parity"], False)
         self.assertNotEqual(res["status"], "parity_verified")
+
+    def test_disagreeing_contracts_never_reach_the_codecs(self) -> None:
+        for left, right in (
+            ({"enum": ["joined", "left"]}, {"enum": ["joined", "held"]}),
+            ({"enum": ["joined", "left"]}, {"enum": ["active", "idle"]}),
+            ({"x-apifit-message": "room.finished"}, {"x-apifit-message": "call_leg.hangup"}),
+        ):
+            with self.subTest(left=left, right=right):
+                result = self._event(left, right, "joined")
+                self._blocked(result, "no_fit")
+
+    def _event(self, left: dict, right: dict, value: str) -> dict:
+        field = {"type": "string", "required": True}
+        return evaluate_dual_transport_adapter(
+            {"fields": {"media_state": {**field, **left}}},
+            {"fields": {"mediaState": {**field, **right}}},
+            {"media_state": value},
+        )
+
+    def _blocked(self, result: dict, status: str) -> None:
+        self.assertEqual(result["status"], status)
+        self.assertFalse(result["parity"])
+        self.assertEqual(result["transports"], {})
+        self.assertFalse(result["sent_to_slm"])
+        self.assertFalse(result["refactoring_triggered"])
+
+    def test_vocabulary_survives_projection_and_both_codecs(self) -> None:
+        left = {"enum": ["joined", "left"], "x-apifit-message": "room.state"}
+        right = {**left, "enum": ["left", "joined"]}
+        result = self._event(left, right, "left")
+        self.assertEqual(result["status"], "parity_verified")
+        self.assertEqual(result["transports"]["http"], {"mediaState": "left"})
+        self.assertEqual(result["transports"]["uri"], {"mediaState": "left"})
+        self._blocked(self._event(left, right, "held"), "invalid_fixture")
+
+    def test_unprojectable_field_constraints_block_transport(self) -> None:
+        for meta in ({"const": "joined"}, {"x-apifit-message": " "}, {"format": None}):
+            with self.subTest(meta=meta):
+                self._blocked(self._event(meta, meta, "joined"), "invalid_fixture")
+
+    def test_unsupported_format_never_produces_parity(self) -> None:
+        meta = {"format": "unregistered-audio-format"}
+        result = self._event(meta, meta, "opaque")
+        self._blocked(result, "invalid_fixture")
+        self.assertEqual(result["reason"], "unsupported_format")
+
+    def test_date_time_requires_a_working_checker(self) -> None:
+        from jsonschema import FormatChecker
+
+        meta = {"format": "date-time"}
+        good = "2024-02-29T15:22:05.123456+02:00"
+        for value in ("not-a-date", "2026-02-30T12:00:00Z", "2026-02-28T12:00:00"):
+            with self.subTest(value=value):
+                self._blocked(self._event(meta, meta, value), "invalid_fixture")
+        result = self._event(meta, meta, good)
+        if "date-time" in FormatChecker.checkers:
+            self.assertEqual(result["status"], "parity_verified")
+        else:
+            self._blocked(result, "invalid_fixture")
+            self.assertEqual(result["reason"], "unsupported_format")
+        for registry in ({}, {"date-time": (lambda value: True, ())}):
+            with patch.object(FormatChecker, "checkers", registry):
+                result = self._event(meta, meta, good)
+                self._blocked(result, "invalid_fixture")
+                self.assertEqual(result["reason"], "unsupported_format")
 
 
 if __name__ == "__main__":
