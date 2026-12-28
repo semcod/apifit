@@ -1,0 +1,115 @@
+{
+  "schema": "atlas.r634.j02-j03.qualification/v1",
+  "generated_at": "2026-12-28T15:28:00Z",
+  "release": "Atlas r6.34",
+  "tracks": [
+    "J02",
+    "J03"
+  ],
+  "execution_authority": false,
+  "auto_import": false,
+  "production_hold": true,
+  "owner_repository": "semcod/apifit",
+  "source_revision": "4d13e93ffc52068b8bd2b4208a78b5aa8e1a45d6",
+  "j02_redup_pr54": {
+    "repository": "semcod/redup",
+    "pr": 54,
+    "head": "de17cb5a09035babb246a2bcf8836427ebe1d6f0",
+    "merged_by": "tom-sapletta-com",
+    "merged_at": "2026-12-28T14:52:22Z",
+    "merge_classification": "manual-owner-override",
+    "pr_checks": {
+      "test (3.10)": "SUCCESS",
+      "test (3.13)": "SUCCESS",
+      "governance / enforce": "SUCCESS",
+      "governance / remote lifecycle": "SUCCESS",
+      "onedev/local-verify": "FAILURE"
+    },
+    "push_locked_tests_run_id": 52319584889,
+    "push_locked_tests_failure": {
+      "matrices": [
+        "Python 3.10",
+        "Python 3.13"
+      ],
+      "stage": "wellmanifest_governance.py:173 pytest_sessionstart (before test collection)",
+      "error_code": "GOV-SYNC-001",
+      "packaging_code": "GOV-PACKAGING-003",
+      "exit_code": 3,
+      "message": "Atomic standard adoption preconditions are invalid: base and changed lock are required. [.governance/manifest.lock.json, .governance/package-manifest.json]"
+    },
+    "independent_local_app_pytest": {
+      "command": "pytest -p no:wellmanifest_governance -q --tb=short",
+      "result": "309 passed, 19 skipped in 20.91s",
+      "interpretation": "Zero reporter/application test failures in PR #54; push CI failed strictly on governance lockfile precondition inside pytest_sessionstart."
+    },
+    "validator_preflight": {
+      "status": "CONFIGURATION_CHECKED",
+      "findings": []
+    }
+  },
+  "j03_apifit_protos_parity": {
+    "semcod_apifit": {
+      "repository": "semcod/apifit",
+      "head": "4d13e93ffc52068b8bd2b4208a78b5aa8e1a45d6",
+      "pytest": "261 passed, 24 subtests passed in 3.63s",
+      "governance": "GOV-PASS",
+      "merged_prs": [
+        {
+          "pr": 33,
+          "merge_sha": "6b1fda6",
+          "ticket": "ticket-032",
+          "closed_cases": {
+            "U4_whitespace": "mapped",
+            "U6_blank_vs_missing": "mapped",
+            "U7_array_items_unit_ms_vs_s": "no_fit",
+            "U7_array_items_unit_matching": "mapped"
+          }
+        },
+        {
+          "pr": 34,
+          "merge_sha": "4d13e93",
+          "ticket": "ticket-033",
+          "summary": "Added fail-closed P01 snapshot completeness checker."
+        }
+      ]
+    },
+    "semcod_protos": {
+      "repository": "semcod/protos",
+      "head": "bbefa537e6d2a4f6101b89fffa7980f22b7e4e0c",
+      "pr": 20,
+      "merge_classification": "manual-owner-override",
+      "full_pytest": "206 passed in 11.87s",
+      "diff_engine_pytest": "9 passed in 0.10s",
+      "closed_cases": [
+        "U1",
+        "U2",
+        "U4",
+        "U5",
+        "U6",
+        "U7"
+      ],
+      "diff_kind": "DiffKind.UNIT_MISMATCH",
+      "validator_preflight": {
+        "status": "BLOCKED",
+        "finding": "LOCAL_EXECUTOR_EVIDENCE_REQUIRED",
+        "required_checks": [
+          "onedev/local-verify"
+        ]
+      }
+    },
+    "open_residual_r1": {
+      "id": "R1",
+      "repository": "semcod/protos",
+      "file": "scripts/legacy_bridge/diff_engine.py",
+      "line": 17,
+      "enum_present": "DiffKind.REQUIRED_MISMATCH = \"REQUIRED_MISMATCH\"",
+      "gap": "diff_fields() never compares l_field.required != p_field.required, so required: true vs false still returns FIT (readiness=1.0).",
+      "normalizer_pitfall": "scripts/legacy_bridge/normalizer.py:105 hardcodes required=True in normalize_proto_ast(), so enabling the check blindly without updating normalize_proto_ast() would break tests/test_diff_engine.py::test_normalize_units_from_json_schema_and_proto_ast."
+    }
+  },
+  "not_run": [
+    "Live API calls against external endpoints",
+    "Modifying semcod/redup governance lockfiles (.governance/manifest.lock.json, .governance/package-manifest.json)",
+    "Modifying semcod/protos normalizer.py/diff_engine.py without an explicit normalize_proto_ast required-semantics decision"
+  ]
+}
