@@ -17,3 +17,6 @@
 
 [Atlas r6.34 J02/J03 qualification](analysis/atlas-r634-j02-j03-qualification.md) verifies `reDUP #54` push-CI root cause (`GOV-SYNC-001`) and `ApiFit #33/#34` + `Protos #20` parity (`U4/U6/U7` closed, `R1` residual).
 [Machine report](analysis/atlas-r634-j02-j03-qualification.report.json) records exact SHAs, pytest outputs, and `R1` normalizer constraints.
+
+[Atlas r6.35 K02 Protos R1 qualification](analysis/atlas-r635-k02-protos-r1-qualification.md) confirms `12/12` direct parity across `semcod/protos @ 53958c7d` (`PR #21`, `manual-owner-override`, `211 passed`) and `semcod/apifit @ 47a0e191`, documenting `P1b` optional-field semantics and proto3 presence.
+[Machine report](analysis/atlas-r635-k02-protos-r1-qualification.report.json) binds exact SHAs, PR `#21` checks, and per-case verdicts.
