@@ -1,0 +1,87 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-032",
+  "summary": "Normalize field units and compare array items units in field_compare",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-032/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/field_compare.py",
+    "proto/tests/test_field_compare.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "d04d2bce4f22799292f26c1b63333891a296b7ef",
+    "targetBranch": "main",
+    "outcome": "Normalize field unit whitespace/blanks to None with strict type equality (True != 1) and compare array items.unit / items.x-unit in compare_contracts.",
+    "nonGoals": [
+      "Do not modify .subactor/recovery/r632-r04/results.json, unrelated modules, or grant auto-apply."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add private helpers _clean_unit, _item_unit, _effective_unit, and _same_value in field_compare.py; keep compare_contracts signature unchanged and report unit or items.unit mismatches with auto_apply_allowed remaining False.",
+      "components": [
+        {
+          "name": "field_compare",
+          "paths": [
+            "proto/apifit/field_compare.py",
+            "proto/tests/test_field_compare.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=.:proto .venv/bin/pytest -q proto/tests/test_field_compare.py"
+        ],
+        "evidence": "proto/tests/test_field_compare.py"
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=.:proto .venv/bin/pytest -q proto/tests/test_field_compare.py"
+        ],
+        "evidence": "proto/tests/test_field_compare.py"
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "PYTHONPATH=.:proto .venv/bin/pytest -q"
+        ],
+        "evidence": "project/ticket-032/intent.json"
+      }
+    ]
+  }
+}

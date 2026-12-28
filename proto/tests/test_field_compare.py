@@ -202,6 +202,116 @@ class FieldCompareTests(unittest.TestCase):
         conflict = compare_contracts(conflict_src, conflict_dst, require_envelope=True)
         self.assertEqual(conflict["decision"], "no_fit")
 
+    def test_unit_whitespace_and_blank_normalization_and_case_sensitivity(self) -> None:
+        # Whitespace trimmed -> mapped
+        src, dst = _pair()
+        src["fields"]["price_cents"]["unit"] = " ms "
+        dst["fields"]["priceCents"]["unit"] = "ms"
+        before = copy.deepcopy((src, dst))
+        res = compare_contracts(src, dst)
+        self.assertEqual((src, dst), before)
+        self.assertEqual(res["decision"], "mapped")
+        self.assertEqual(res["differences"], [])
+
+        # Blank, whitespace-only, and None match missing unit
+        for blank in ("", "   ", None):
+            with self.subTest(blank=blank):
+                s, d = _pair()
+                s["fields"]["item_id"]["unit"] = blank
+                d["fields"]["itemId"].pop("unit", None)
+                before = copy.deepcopy((s, d))
+                r = compare_contracts(s, d)
+                self.assertEqual((s, d), before)
+                self.assertEqual(r["decision"], "mapped")
+
+        # Case sensitivity preserved -> no_fit
+        s, d = _pair()
+        s["fields"]["item_id"]["unit"] = "ms"
+        d["fields"]["itemId"]["unit"] = "MS"
+        r = compare_contracts(s, d)
+        self.assertEqual(r["decision"], "no_fit")
+        self.assertEqual(r["differences"][0]["attributes"], ["unit"])
+
+        # Present vs missing -> no_fit
+        s, d = _pair()
+        s["fields"]["item_id"]["unit"] = "ms"
+        d["fields"]["itemId"].pop("unit", None)
+        r = compare_contracts(s, d)
+        self.assertEqual(r["decision"], "no_fit")
+        self.assertEqual(r["differences"][0]["attributes"], ["unit"])
+
+        # Fail-closed non-string and strict bool/int equality
+        for left, right in ((1, None), (True, 1)):
+            with self.subTest(left=left, right=right):
+                s, d = _pair()
+                s["fields"]["item_id"]["unit"] = left
+                d["fields"]["itemId"]["unit"] = right
+                r = compare_contracts(s, d)
+                self.assertEqual(r["decision"], "no_fit")
+                self.assertEqual(r["differences"][0]["attributes"], ["unit"])
+
+    def test_array_items_unit_mismatch_returns_no_fit_and_supports_review(self) -> None:
+        # Array items.unit mismatch surfaced as attribute "unit"
+        src, dst = _pair()
+        src["fields"]["samples"] = {"type": "array", "items": {"type": "number", "unit": "ms"}}
+        dst["fields"]["samples"] = {"type": "array", "items": {"type": "number", "unit": "s"}}
+        before = copy.deepcopy((src, dst))
+        res = compare_contracts(src, dst)
+        self.assertEqual((src, dst), before)
+        self.assertEqual(res["decision"], "no_fit")
+        self.assertEqual(res["differences"][0]["aspect"], "field:samples")
+        self.assertEqual(res["differences"][0]["attributes"], ["unit"])
+        self.assertEqual(res["differences"][0]["source"], {"unit": "ms"})
+        self.assertEqual(res["differences"][0]["target"], {"unit": "s"})
+
+        # Justified review_required keeps auto_apply_allowed False
+        reviewed = compare_contracts(
+            src,
+            dst,
+            justifications={"field:samples": "scale seconds to milliseconds"},
+        )
+        self.assertEqual(reviewed["decision"], "review_required")
+        self.assertIs(reviewed["auto_apply_allowed"], False)
+
+        # Whitespace trimmed on items.unit -> mapped
+        s, d = _pair()
+        s["fields"]["samples"] = {"type": "array", "items": {"type": "number", "unit": " ms "}}
+        d["fields"]["samples"] = {"type": "array", "items": {"type": "number", "unit": "ms"}}
+        self.assertEqual(compare_contracts(s, d)["decision"], "mapped")
+
+        # items.x-unit fallback matches items.unit
+        s, d = _pair()
+        s["fields"]["samples"] = {"type": "array", "items": {"type": "number", "x-unit": "ms"}}
+        d["fields"]["samples"] = {"type": "array", "items": {"type": "number", "unit": "ms"}}
+        self.assertEqual(compare_contracts(s, d)["decision"], "mapped")
+
+        # Matching top-level unit with differing items.unit reports "items.unit"
+        s, d = _pair()
+        s["fields"]["samples"] = {
+            "type": "array",
+            "unit": "batch",
+            "items": {"type": "number", "unit": "ms"},
+        }
+        d["fields"]["samples"] = {
+            "type": "array",
+            "unit": "batch",
+            "items": {"type": "number", "unit": "s"},
+        }
+        before = copy.deepcopy((s, d))
+        r = compare_contracts(s, d)
+        self.assertEqual((s, d), before)
+        self.assertEqual(r["decision"], "no_fit")
+        self.assertEqual(r["differences"][0]["attributes"], ["items.unit"])
+        self.assertEqual(r["differences"][0]["source"], {"items.unit": "ms"})
+        self.assertEqual(r["differences"][0]["target"], {"items.unit": "s"})
+        reviewed_items = compare_contracts(
+            s,
+            d,
+            justifications={"field:samples": "element unit conversion verified"},
+        )
+        self.assertEqual(reviewed_items["decision"], "review_required")
+        self.assertIs(reviewed_items["auto_apply_allowed"], False)
+
 
 if __name__ == "__main__":
     unittest.main()
