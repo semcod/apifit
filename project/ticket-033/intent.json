@@ -1,0 +1,89 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-033",
+  "summary": "Add fail-closed P01 snapshot completeness checker for Projan and Diagit",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-033/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/completeness.py",
+    "proto/tests/test_completeness.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "6b1fda6273a856ffced6f24e29b0ef83d99f6e57",
+    "targetBranch": "main",
+    "outcome": "Add fail-closed P01 snapshot completeness checker (Projan duplication false-clean, Diagit incomplete/partial/non-complete status, and file_counts scope drift) in proto/apifit/completeness.py with unit tests in proto/tests/test_completeness.py.",
+    "nonGoals": [
+      "No edits to field_compare.py, __init__.py, live calls, network dispatch, runtime deployment, or authority escalation."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add a pure-stdlib proto/apifit/completeness.py module implementing check_duplication_snapshot, check_diagit_audit, and check_snapshot_completeness with strict int/bool validation and read-only authority flags (auto_apply_allowed=False, grants_execution_authority=False).",
+      "components": [
+        {
+          "name": "completeness",
+          "paths": [
+            "proto/apifit/completeness.py",
+            "proto/tests/test_completeness.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add new module proto/apifit/completeness.py exporting SCHEMA, INCOMPLETE_STATUSES, check_duplication_snapshot, check_diagit_audit, and check_snapshot_completeness."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest proto/tests/test_completeness.py -v"
+        ],
+        "evidence": "proto/tests/test_completeness.py"
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest proto/tests -q"
+        ],
+        "evidence": "proto/tests/test_completeness.py"
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "bash project/governance-check.sh"
+        ],
+        "evidence": "project/ticket-033/intent.json"
+      }
+    ]
+  }
+}
