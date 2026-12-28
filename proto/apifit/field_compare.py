@@ -23,6 +23,36 @@ def _same_enum(left: Any, right: Any) -> bool:
     return all(allowed.is_valid(value) for value in left)
 
 
+def _clean_unit(value: Any) -> Any:
+    """Trim string units and normalize blanks to None; preserve non-strings fail-closed."""
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value.strip() or None
+    return value
+
+
+def _item_unit(meta: dict[str, Any]) -> Any:
+    items = meta.get("items")
+    if not isinstance(items, dict):
+        return None
+    raw = items["unit"] if "unit" in items else items.get("x-unit")
+    return _clean_unit(raw)
+
+
+def _effective_unit(meta: dict[str, Any]) -> Any:
+    raw = meta["unit"] if "unit" in meta else meta.get("x-unit")
+    unit = _clean_unit(raw)
+    if unit is None and meta.get("type") == "array":
+        return _item_unit(meta)
+    return unit
+
+
+def _same_value(left: Any, right: Any) -> bool:
+    """Strict equality so bool True does not equal int 1."""
+    return left is right or (type(left) is type(right) and left == right)
+
+
 def _field_index(spec: dict[str, Any]) -> dict[str, tuple[str, dict[str, Any]]]:
     fields = spec.get("fields", {})
     require(isinstance(fields, dict), "invalid_contract", "fields")
@@ -77,9 +107,20 @@ def compare_contracts(
         dst_name, dst_meta = dst_fields[key]
         aspect = f"field:{src_name}"
         mismatches: list[str] = []
-        for attr in ("type", "unit", "required", "format", "x-apifit-message"):
+        for attr in ("type", "required", "format", "x-apifit-message"):
             if src_meta.get(attr) != dst_meta.get(attr):
                 mismatches.append(attr)
+        src_unit = _effective_unit(src_meta)
+        dst_unit = _effective_unit(dst_meta)
+        if not _same_value(src_unit, dst_unit):
+            mismatches.append("unit")
+        src_iu = _item_unit(src_meta)
+        dst_iu = _item_unit(dst_meta)
+        if "unit" not in mismatches and (
+            src_meta.get("type") == "array" or dst_meta.get("type") == "array"
+        ):
+            if not _same_value(src_iu, dst_iu):
+                mismatches.append("items.unit")
         if "enum" in src_meta or "enum" in dst_meta:
             if not _same_enum(src_meta.get("enum"), dst_meta.get("enum")):
                 mismatches.append("enum")
@@ -87,13 +128,21 @@ def compare_contracts(
             if bool(src_meta.get(attr)) != bool(dst_meta.get(attr)):
                 mismatches.append(attr)
         if mismatches:
+            resolved_src = {"unit": src_unit, "items.unit": src_iu}
+            resolved_dst = {"unit": dst_unit, "items.unit": dst_iu}
             differences.append(
                 {
                     "aspect": aspect,
                     "kind": "field_mismatch",
                     "attributes": mismatches,
-                    "source": {a: src_meta.get(a) for a in mismatches},
-                    "target": {a: dst_meta.get(a) for a in mismatches},
+                    "source": {
+                        a: resolved_src[a] if a in resolved_src else src_meta.get(a)
+                        for a in mismatches
+                    },
+                    "target": {
+                        a: resolved_dst[a] if a in resolved_dst else dst_meta.get(a)
+                        for a in mismatches
+                    },
                     "material": True,
                     "justified": bool(reasons.get(aspect, "").strip()),
                     "justification": reasons.get(aspect),
