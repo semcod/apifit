@@ -1,0 +1,151 @@
+{
+  "schema": "wellmanifest.report/manifest/v1",
+  "id": "atlas-r639-o01-apifit-cotutorial-uribus-parity",
+  "version": 1,
+  "title": "Atlas r6.39 O01 cross-repo ApiFit, CoTutorial closure_cli and URIBus parity qualification",
+  "owner": "semcod/apifit",
+  "kind": "analysis",
+  "atlas_release": "r6.39",
+  "review_label": "O01",
+  "task_ids": [
+    "semcod/apifit/ap-01",
+    "semcod/apifit/ap-02",
+    "cotutorial/docs/ct-01",
+    "uritime/uribus/ub-01",
+    "uritime/uribus/ub-02"
+  ],
+  "ticket": "ticket-041",
+  "verified_at_utc": "2026-12-28T22:32:00Z",
+  "source_revision": "bab20dbb4bd8b8bb9873f71860882f0d1430857c",
+  "canonical_atlas_ids_created": 0,
+  "execution_authority": false,
+  "acceptance_granted": false,
+  "auto_import": false,
+  "production_gate": "HOLD",
+  "repositories": {
+    "semcod/apifit": {
+      "head_sha": "bab20dbb4bd8b8bb9873f71860882f0d1430857c",
+      "recent_merges": [
+        { "pr": 40, "actor": "app/ifuri-validator-agent", "merge_class": "autonomous-validator-proof" },
+        { "pr": 41, "actor": "app/ifuri-validator-agent", "merge_class": "autonomous-validator-proof" }
+      ],
+      "tests": "277 passed, 37 subtests passed in 8.15s (GOV-PASS: 0 errors, 0 warnings)"
+    },
+    "cotutorial/cotutorial": {
+      "head_sha": "bafc5b70571e6d7090b6b4870f01b3d83843a314",
+      "recent_merges": [
+        { "pr": 348, "actor": "tom-sapletta-com", "merge_class": "manual-owner-override" },
+        { "pr": 349, "actor": "app/ifuri-validator-agent", "merge_class": "autonomous-validator-proof" },
+        { "pr": 350, "actor": "app/ifuri-validator-agent", "merge_class": "autonomous-validator-proof" },
+        { "pr": 351, "actor": "app/ifuri-validator-agent", "merge_class": "autonomous-validator-proof" },
+        { "pr": 352, "actor": "app/ifuri-validator-agent", "merge_class": "autonomous-validator-proof" },
+        { "pr": 353, "actor": "app/ifuri-validator-agent", "merge_class": "autonomous-validator-proof" }
+      ],
+      "closure_cli_run_b5": {
+        "schema": "cotutorial.b5.suite-result/v1",
+        "scenarioCount": 12,
+        "validCount": 8,
+        "negativeCount": 4,
+        "matchedCount": 12,
+        "deterministicMatchRate": 1.0,
+        "executionAuthority": false,
+        "acceptanceGranted": false,
+        "productionGate": "HOLD",
+        "suiteDigest": "sha256:b8f237997288a88ad9e5959029f34bb9b65395aef730aadefa0c8f1ea7f9fc86"
+      },
+      "targeted_unittest": "Ran 24 tests in 2.203s OK (test_closure_cli.py, test_cotutorial_closure_b2_b4.py, test_cotutorial_closure_b5.py)"
+    },
+    "uritime/uribus": {
+      "head_sha": "f2ecb5d7288c9a3cc3f78ae9179edca2945c774c",
+      "recent_merges": [
+        { "pr": 59, "actor": "app/ifuri-validator-agent", "merge_class": "autonomous-validator-proof" }
+      ],
+      "pytest": "190 passed, 8 skipped, 39 subtests passed in 24.81s (GOV-PASS: 0 errors, 0 warnings)",
+      "skip_reason": "8 tests in tests/test_query_api.py require apifit.engine/apifit.mapping (not installed in uribus venv; apifit venv lacks urtlog)",
+      "raw_decimal_probe": {
+        "api": "uribus.records.read_jsonl(..., strict=False, parse_float=Decimal)",
+        "a_plus_b_equals_0_3": true,
+        "precise_exact_28_digits": true,
+        "precise_str": "1234567890.123456789012345678",
+        "precise_type": "Decimal"
+      }
+    },
+    "prototypowanie/fabless": {
+      "cross_ref_head_sha": "c905abbf9faa2bf15e81c161751e6cbec1e3076f",
+      "latest_merged_pr": 36,
+      "merge_class": "autonomous-validator-proof"
+    }
+  },
+  "differential_parity_probe": {
+    "agreed": "7/7",
+    "all_agreed": true,
+    "cases": [
+      {
+        "case": "valid_product_roundtrip",
+        "apifit_outcome": "ACCEPT",
+        "cotutorial_outcome": "ACCEPT",
+        "agreed": true,
+        "apifit_detail": "lossless=True",
+        "cotutorial_detail": "round_trip_ok"
+      },
+      {
+        "case": "boolean_vs_number_strict_reject",
+        "apifit_outcome": "REJECT",
+        "cotutorial_outcome": "REJECT",
+        "agreed": true,
+        "apifit_detail": "strict_json_equal(True,1)=False",
+        "cotutorial_detail": "boolean_vs_number"
+      },
+      {
+        "case": "missing_vs_null_distinct",
+        "apifit_outcome": "REJECT",
+        "cotutorial_outcome": "REJECT",
+        "agreed": true,
+        "apifit_detail": "strict_json_equal({}, {'note': None})=False",
+        "cotutorial_detail": "present=NULL, missing=MISSING"
+      },
+      {
+        "case": "unknown_type_rejected_or_unknown",
+        "apifit_outcome": "REJECT",
+        "cotutorial_outcome": "REJECT",
+        "agreed": true,
+        "apifit_detail": "Incompatible:invalid_schema",
+        "cotutorial_detail": "status=UNKNOWN, reason=unknown_type"
+      },
+      {
+        "case": "version_conflict_rejected",
+        "apifit_outcome": "REJECT",
+        "cotutorial_outcome": "REJECT",
+        "agreed": true,
+        "apifit_detail": "Incompatible:request_source schema/const",
+        "cotutorial_detail": "version_conflict"
+      },
+      {
+        "case": "unit_mismatch_rejected",
+        "apifit_outcome": "REJECT",
+        "cotutorial_outcome": "REJECT",
+        "agreed": true,
+        "apifit_detail": "Incompatible:request_source items/0/unit/const",
+        "cotutorial_detail": "unit_mismatch"
+      },
+      {
+        "case": "bigint_grosze_roundtrip",
+        "apifit_outcome": "ACCEPT",
+        "cotutorial_outcome": "ACCEPT",
+        "agreed": true,
+        "apifit_detail": "lossless=True",
+        "cotutorial_detail": "exact_bigint_ok"
+      }
+    ],
+    "cotutorial_duplicate_key_check": {
+      "rejected": true,
+      "code": "duplicate_key"
+    }
+  },
+  "not_run_boundaries": [
+    "live_multi_llm_benchmark_gemini_claude_codex",
+    "compose_lab_runtime",
+    "unified_venv_running_both_apifit_and_urtlog_for_8_skipped_uribus_query_api_tests",
+    "production_deployment_or_execution"
+  ]
+}
