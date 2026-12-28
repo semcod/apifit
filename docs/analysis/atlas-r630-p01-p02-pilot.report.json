@@ -1,0 +1,167 @@
+{
+  "schema": "atlas.r630.p01-p02.pilot/v1",
+  "generated_at": "2026-12-28T13:37:27Z",
+  "release": "Atlas r6.30",
+  "tracks": ["P01", "P02"],
+  "execution_authority": false,
+  "auto_import": false,
+  "production_hold": true,
+  "owner_repository": "semcod/apifit",
+  "source_revisions": {
+    "semcod/apifit": { "version": "0.4.1", "head": "f614f09e61031b012fab5a6dc5cb253944fdf2eb", "dirty": 0, "pytest": "250 passed, 19 subtests passed" },
+    "semcod/protos": { "version": "0.1.26", "head": "3cad708", "dirty": 0 },
+    "semcod/diagit": { "version": "0.12.5", "head": "d789ec0", "dirty": 0 },
+    "semcod/projan": { "head": "0eb5368", "dirty": 2 },
+    "semcod/code2llm": { "head": "a0074a3", "dirty": 2 }
+  },
+  "portfolio_local_presence": {
+    "total_cards": 37,
+    "local_cloned": 34,
+    "absent": ["subactor/priority", "subactor/autonomy", "uritime/urireflect"]
+  },
+  "p01_projan_diagit_pilot": {
+    "verified_projan_output_filenames": [
+      "map.toon.yaml",
+      "analysis.toon.yaml",
+      "duplication.toon.yaml",
+      "project.toon.yaml",
+      "evolution.toon.yaml",
+      "calls.toon.yaml",
+      "context.md",
+      "calls.yaml"
+    ],
+    "verified_source": "semcod/projan/project_analysis.py",
+    "target_repo": "urirun-connectors/urirun-connector-twin",
+    "license_status": "UNKNOWN_NO_LICENSE_FILE",
+    "total_toon_commits": 10,
+    "snapshot_before": {
+      "commit": "9016e49845d6ffd9a43798d34a894277980dfcaa",
+      "date": "2026-06-26T14:24:51+02:00",
+      "map_modules": 18,
+      "map_functions": 253,
+      "map_sha256": "9b4109433c19b827252671e65bd4db6dad87c434129c74379c7252e2825cc844",
+      "analysis_sha256": "06ee72856b77cfef62f306bed9c2077b980668c01b01267b45a5f2ae66cbafc8",
+      "duplication_sha256": "22f7c0cb7fd01dbfcfa9401433e826cabae96f0eb9d597d240b71ea14985f554",
+      "duplication_files_scanned": 0,
+      "duplication_dup_groups": 0
+    },
+    "snapshot_after": {
+      "commit": "6b0ae38203e6ae791b228937afa6a9348ba66394",
+      "date": "2026-06-27T08:46:21+02:00",
+      "map_modules": 22,
+      "map_functions": 292,
+      "map_sha256": "8e4d27a682f912ac7f0ba20af6852627dfb2b1cc41b867e1261658322ea44c31",
+      "analysis_sha256": "4c7a646fb5ebabdf37388f2fce9f53b437baf94b13b2b1c15c99b4c1deccd0a2",
+      "duplication_sha256": "a284776554aabc06b8073c23f7a65449304a8cf2230faa2a22831a35f0e8bfee",
+      "duplication_files_scanned": 0,
+      "duplication_dup_groups": 0
+    },
+    "diff_hypotheses": {
+      "modules_added": [
+        "tests/test_contract.py",
+        "tests/test_proof_cache.py",
+        "tests/test_proof_routes.py",
+        "tests/test_recall_routes.py",
+        "urirun_connector_twin/proof_cache.py"
+      ],
+      "modules_removed": ["urirun_connector_twin/session.py"],
+      "functions_added": 48,
+      "functions_removed": 9,
+      "moved_function_hypotheses": [
+        {
+          "function": "_extract_chrome_info",
+          "from": "urirun_connector_twin/session.py",
+          "to": "urirun_connector_twin/browser.py",
+          "classification": "hypothesis_only_not_auto_extraction"
+        },
+        {
+          "function": "select_best_session",
+          "from": "urirun_connector_twin/session.py",
+          "to": "urirun_connector_twin/browser.py",
+          "classification": "hypothesis_only_not_auto_extraction"
+        }
+      ]
+    },
+    "completeness_and_metric_findings": [
+      {
+        "id": "P01-METRIC-SCOPE-DRIFT",
+        "detail": "map.toon.yaml counts 22f/5197L/292 func (includes tests), project.toon.yaml counts 9f/3618L/104 func (src only), analysis.toon.yaml counts 18f/3618L (includes config files)."
+      },
+      {
+        "id": "P01-DUP-ZERO-SCANNED",
+        "detail": "duplication.toon.yaml reports dup_groups=0 in both snapshots while files_scanned=0 and total_lines=0; status is UNKNOWN/INCOMPLETE, not clean."
+      },
+      {
+        "id": "P01-DIAGIT-INCOMPLETE",
+        "detail": "Existing local Diagit artifact (bioxfoundry/.ci-reports/diagit-audit.json) is incomplete=true (scanned=107/1025, skipped=918, status=cancelled, unfinished_phases=[repository_probes, shared_stash, fleet_findings]). Paired urirun-connectors Diagit snapshot is NOT_RUN."
+      },
+      {
+        "id": "P01-STALE-ORG-PATH",
+        "detail": "calls.toon.yaml header references legacy path /home/tom/github/if-uri/urirun-connector-twin; repository lacks a LICENSE file."
+      }
+    ]
+  },
+  "p02_apifit_protos_contract_pilot": {
+    "cases": [
+      {
+        "id": "C1_EQUIVALENT_FIELDS",
+        "expected": "FIT",
+        "apifit_decision": "mapped",
+        "protos_readiness": 1.0,
+        "strict_envelope_verdict": "FIT",
+        "parity": "MATCH"
+      },
+      {
+        "id": "C2_MISSING_REQUIRED_FIELD",
+        "expected": "NO-FIT",
+        "apifit_decision": "no_fit",
+        "apifit_aspect": "field:snapshot_sha256 (target_only, material=true)",
+        "protos_readiness": 0.5,
+        "protos_diff": "MISSING_IN_PROTO:snapshot_sha256",
+        "strict_envelope_verdict": "NO-FIT",
+        "parity": "MATCH"
+      },
+      {
+        "id": "C3_DIFFERENT_UNIT_MS_VS_S",
+        "expected": "NO-FIT",
+        "apifit_decision": "no_fit",
+        "apifit_aspect": "field:duration (field_mismatch: ['unit'], ms vs s)",
+        "protos_readiness": 1.0,
+        "protos_diff": [],
+        "gap": "semcod/protos NormalizedField has no unit attribute -> blind to ms vs s",
+        "strict_envelope_verdict": "NO-FIT"
+      },
+      {
+        "id": "C4_ERROR_AND_EFFECT_MISMATCH",
+        "expected": "NO-FIT",
+        "apifit_decision": "no_fit",
+        "apifit_aspect": "error_set_mismatch + effect_mismatch (unjustified_material_count=2)",
+        "strict_envelope_verdict": "NO-FIT"
+      },
+      {
+        "id": "C5_UNAUTHORIZED_SCOPE_PRIVACY_VERSION_TRANSPORT",
+        "expected": "NO-FIT",
+        "apifit_decision": "mapped",
+        "gap": "apifit.field_compare.compare_contracts() ignores top-level version/transport/scope/privacy/source",
+        "strict_envelope_verdict": "NO-FIT",
+        "conflicts": ["version", "transport", "scope", "privacy", "source"]
+      },
+      {
+        "id": "C6_MISSING_PROVENANCE_AND_SCOPE",
+        "expected": "UNKNOWN",
+        "apifit_decision": "mapped",
+        "gap": "apifit.field_compare.compare_contracts() treats omitted provenance/scope as mapped instead of UNKNOWN",
+        "strict_envelope_verdict": "UNKNOWN",
+        "unknown_keys": ["version", "transport", "scope", "privacy", "source"]
+      }
+    ]
+  },
+  "variants": {
+    "no_change_baseline": "Keep semcod/apifit 0.4.1, semcod/protos 0.1.26, and semcod/projan unchanged; enforce human review for completeness (files_scanned>0, diagit.incomplete==false) and contract scope/privacy/version/transport.",
+    "reuse_alternative": "Add a thin fail-closed envelope and completeness validator on top of apifit.compare_contracts without rewriting apifit, protos, or projan."
+  },
+  "not_run": [
+    "Paired historical Diagit SQLite/JSON audit for urirun-connectors organization",
+    "Runtime mutation, Planfile auto-import, or production execution (HOLD)"
+  ]
+}
