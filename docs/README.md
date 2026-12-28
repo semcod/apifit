@@ -14,3 +14,6 @@
 [Machine report](analysis/atlas-r630-p01-p02-pilot.report.json) binds digests, completeness checks and `FIT / NO-FIT / UNKNOWN` verdicts.
 
 [Atlas r6.32 R04 unit and null parity readback](analysis/atlas-r632-r04-unit-parity.md) compares 10 synthetic unit/null/whitespace/case/array/required/type cases across `apifit@4c1ecab` and `protos` (`3cad708` vs PR `#20` merged as `bbefa537`).
+
+[Atlas r6.34 J02/J03 qualification](analysis/atlas-r634-j02-j03-qualification.md) verifies `reDUP #54` push-CI root cause (`GOV-SYNC-001`) and `ApiFit #33/#34` + `Protos #20` parity (`U4/U6/U7` closed, `R1` residual).
+[Machine report](analysis/atlas-r634-j02-j03-qualification.report.json) records exact SHAs, pytest outputs, and `R1` normalizer constraints.
