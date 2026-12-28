@@ -23,3 +23,6 @@
 
 [Atlas r6.36 L07 CoTutorial standards reuse qualification](analysis/atlas-r636-l07-cotutorial-standards-reuse.md) qualifies `6/6` existing local standards (`wellmanifest/registry`, `dockuri/procache`, `wellmanifest/loop`, `markpact`, `pactown`, `redeploy`) on synthetic non-executing fixtures.
 [Machine report](analysis/atlas-r636-l07-cotutorial-standards-reuse.report.json) pins exact SHAs, APIs, negative checks, and `L01` PR `#341` (`32/32`).
+
+[Atlas r6.37 M01 CoTutorial kernel and L02 reDUP consumer qualification](analysis/atlas-r637-m01-l02-cotutorial-kernel-and-redup-qualification.md) records the rebuilt Rust kernel (`49240031db71`), `8/8` PL/EN negation checks, `43/43` + `22/22` Stage 3 acceptance, live Python->Node `v20.19.5` exchange, `ticket/224` blocker receipt, and `reDUP 0.4.49` synthetic + `semcod/gitev` (`165` files, `11` groups) scans.
+[Machine report](analysis/atlas-r637-m01-l02-cotutorial-kernel-and-redup-qualification.report.json) pins exact digests, counts, and `NOT_RUN` boundaries.
