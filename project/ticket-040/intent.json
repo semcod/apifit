@@ -1,0 +1,94 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-040",
+  "summary": "Atlas r6.39 O01 B2/B3 strict contract comparison, round-trip verification and Python-Node parity",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P0",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-040/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/field_compare.py",
+    "proto/apifit/mapping.py",
+    "proto/tests/test_b2_b3_contract_closure.py",
+    "proto/tests/test_field_compare.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "0e6b87465b44dba868b64a3024c9e42d213d93a6",
+    "targetBranch": "main",
+    "outcome": "Enforce strict JSON Schema type validation, unknown-type preservation, bool-vs-number separation, and null-vs-missing distinction in apifit.field_compare and apifit.mapping; add strict_json_equal and verify_round_trip helpers; add B2/B3 Python-Node synthetic product-list parity tests.",
+    "nonGoals": [
+      "No edits to proto/apifit/__init__.py or new runtime dependencies.",
+      "No network calls, external services, or execution authority grants."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxImplementationFiles": 4,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Extend existing proto/apifit/field_compare.py and proto/apifit/mapping.py with pure stdlib strict type, flag, attribute, and exact Decimal JSON equality checks plus verify_round_trip, verified by extended unit tests and a Python-Node cross-runtime parity test on synthetic integer grosze records.",
+      "components": [
+        {
+          "name": "contract_comparison_and_mapping",
+          "paths": [
+            "proto/apifit/field_compare.py",
+            "proto/apifit/mapping.py",
+            "proto/tests/test_field_compare.py",
+            "proto/tests/test_b2_b3_contract_closure.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add strict_json_equal and verify_round_trip helper functions in proto/apifit/mapping.py without modifying proto/apifit/__init__.py."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest proto/tests/test_field_compare.py proto/tests/test_b2_b3_contract_closure.py -v"
+        ],
+        "evidence": "proto/tests/test_b2_b3_contract_closure.py"
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest -q"
+        ],
+        "evidence": "proto/tests/test_field_compare.py"
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "bash project/governance-check.sh"
+        ],
+        "evidence": "project/ticket-040/intent.json"
+      }
+    ]
+  }
+}

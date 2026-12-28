@@ -1,6 +1,9 @@
 """Lossless value mapping with validation on both sides."""
 
+import math
 import re
+from decimal import Decimal
+from typing import Any
 
 
 class Incompatible(ValueError):
@@ -64,10 +67,20 @@ def _identity(key, prop):
     return token(prop.get("x-apifit-key", key))
 
 
+def _same_attr(left: dict[str, Any], right: dict[str, Any], attr: str) -> bool:
+    """Compare semantic attribute presence and exact typed value (no bool/int or None/missing drift)."""
+    if (attr in left) != (attr in right):
+        return False
+    if attr not in left:
+        return True
+    lv, rv = left[attr], right[attr]
+    return lv is rv or (type(lv) is type(rv) and lv == rv)
+
+
 def _convert(value, left, right, path, changes):
     require(isinstance(left, dict) and isinstance(right, dict), "unsupported_shape", path)
-    for attr in ("x-apifit-unit", "format", "x-apifit-message"):
-        require(left.get(attr) == right.get(attr), "incompatible_semantics", path)
+    for attr in ("x-apifit-unit", "unit", "x-unit", "format", "x-apifit-message"):
+        require(_same_attr(left, right, attr), "incompatible_semantics", path)
     if isinstance(value, list):
         return [
             _convert(v, left.get("items", {}), right.get("items", {}), f"{path}/{i}", changes)
@@ -101,6 +114,30 @@ def _object(value, left, right, path, changes):
     return output
 
 
+def _json_norm(value: Any) -> Any:
+    """Normalize a JSON value for exact JSON Schema Core 4.2.2 equality without type conflation."""
+    if value is None or type(value) in (bool, str):
+        return (type(value), value)
+    if type(value) is int:
+        return ("number", Decimal(value))
+    if type(value) is Decimal:
+        require(value.is_finite(), "invalid_json", "number")
+        return ("number", value)
+    if type(value) is float:
+        require(math.isfinite(value), "invalid_json", "number")
+        return ("number", Decimal(str(value)))
+    if isinstance(value, list):
+        return ("array", [_json_norm(item) for item in value])
+    if isinstance(value, dict):
+        return ("object", {k: _json_norm(v) for k, v in value.items()})
+    raise Incompatible("invalid_json", "value")
+
+
+def strict_json_equal(left: Any, right: Any) -> bool:
+    """Exact JSON Schema Core 4.2.2 equality: bool != number, missing key != null, finite Decimal."""
+    return _json_norm(left) == _json_norm(right)
+
+
 def translate(data, source, target, phase):
     """Check a decoded message and return its projection and rename trace."""
     require(isinstance(data, dict), "object_required")
@@ -109,3 +146,22 @@ def translate(data, source, target, phase):
     mapped = _convert(data, source, target, phase, changes)
     _validate(target, mapped, phase + "_target")
     return mapped, changes
+
+
+def verify_round_trip(
+    data: dict[str, Any],
+    source: dict[str, Any],
+    target: dict[str, Any],
+    phase: str = "request",
+) -> dict[str, Any]:
+    """Translate source -> target -> source and fail closed on any round-trip data loss."""
+    mapped, forward_changes = translate(data, source, target, phase)
+    restored, reverse_changes = translate(mapped, target, source, phase + "_roundtrip")
+    require(strict_json_equal(data, restored), "roundtrip_data_loss", phase)
+    return {
+        "mapped": mapped,
+        "restored": restored,
+        "forwardFields": forward_changes,
+        "reverseFields": reverse_changes,
+        "lossless": True,
+    }
