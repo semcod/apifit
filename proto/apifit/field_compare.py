@@ -7,6 +7,7 @@ from typing import Any
 from .mapping import require, token
 
 SCHEMA = "semcod.apifit.contract-comparison/v1"
+ENVELOPE_FIELDS: tuple[str, ...] = ("version", "transport", "scope", "privacy", "source")
 
 
 def _same_enum(left: Any, right: Any) -> bool:
@@ -39,8 +40,9 @@ def compare_contracts(
     target: dict[str, Any],
     *,
     justifications: dict[str, str] | None = None,
+    require_envelope: bool = False,
 ) -> dict[str, Any]:
-    """Compare two normalized contract specs and return mapped, review_required, or no_fit."""
+    """Compare two normalized contract specs and return mapped, review_required, unknown, or no_fit."""
     require(isinstance(source, dict) and isinstance(target, dict), "object_required")
     src = copy.deepcopy(source)
     dst = copy.deepcopy(target)
@@ -130,10 +132,47 @@ def compare_contracts(
             }
         )
 
+    for env_key in ENVELOPE_FIELDS:
+        if not require_envelope and env_key not in src and env_key not in dst:
+            continue
+        src_val = src.get(env_key)
+        dst_val = dst.get(env_key)
+        src_ok = isinstance(src_val, str) and bool(src_val.strip())
+        dst_ok = isinstance(dst_val, str) and bool(dst_val.strip())
+        aspect = f"envelope:{env_key}"
+        if not src_ok or not dst_ok:
+            differences.append(
+                {
+                    "aspect": aspect,
+                    "kind": "envelope_unknown",
+                    "source": src_val,
+                    "target": dst_val,
+                    "material": True,
+                    "justified": bool(reasons.get(aspect, "").strip()),
+                    "justification": reasons.get(aspect),
+                }
+            )
+        elif src_val.strip() != dst_val.strip():
+            differences.append(
+                {
+                    "aspect": aspect,
+                    "kind": "envelope_mismatch",
+                    "source": src_val,
+                    "target": dst_val,
+                    "material": True,
+                    "justified": bool(reasons.get(aspect, "").strip()),
+                    "justification": reasons.get(aspect),
+                }
+            )
+
     material_diffs = [d for d in differences if d["material"]]
     unjustified = [d for d in material_diffs if not d["justified"]]
-    if unjustified:
+    unjustified_conflicts = [d for d in unjustified if d["kind"] != "envelope_unknown"]
+    unjustified_unknowns = [d for d in unjustified if d["kind"] == "envelope_unknown"]
+    if unjustified_conflicts:
         decision = "no_fit"
+    elif unjustified_unknowns:
+        decision = "unknown"
     elif material_diffs:
         decision = "review_required"
     else:
