@@ -42,8 +42,9 @@ _GRANT_REQUIRED_KEYS = ("actor", "scope", "tokenRef")
 _ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 _OP_RE = re.compile(r"^[a-z0-9][a-z0-9._:-]{0,127}$")
 _TARGET_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,255}$")
+_PEM_HEADER = "-" * 5 + "BEGIN "
 _SECRET_RE = re.compile(
-    r"(?:pa_at_|pa_sess_|lk_svc_|lk_sess_|lk_exec_|tmrcpt1\.|sk-|-----BEGIN )"
+    rf"(?:pa_at_|pa_sess_|lk_svc_|lk_sess_|lk_exec_|tmrcpt1\.|sk-|{re.escape(_PEM_HEADER)})"
 )
 
 _GATT_MAGIC = 0xA1

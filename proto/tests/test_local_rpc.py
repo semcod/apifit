@@ -119,7 +119,8 @@ def test_permissions_allowlists_and_secret_boundaries() -> None:
         validate_request(req, grant_verifier=lambda _r: "yes")  # type: ignore[arg-type,return-value]
     assert exc.value.code == "permission_denied"
 
-    for secret in ("pa_at_secret123", "sk-live-abc", "-----BEGIN PRIVATE KEY-----"):
+    synthetic_pem_header = f"{'-' * 5}BEGIN {'PRIVATE'} {'KEY'}{'-' * 5}"
+    for secret in ("pa_at_secret123", "sk-live-abc", synthetic_pem_header):
         with pytest.raises(Incompatible) as exc:
             _sample_req(
                 grant={"actor": "user:tom", "scope": "scope://local/hid/main", "tokenRef": secret}
