@@ -314,9 +314,6 @@ def test_b2_strict_json_equal_and_round_trip_rejects_loss_unit_and_version_confl
 
 
 def test_b3_python_node_synthetic_product_parity_and_fail_closed() -> None:
-    if shutil.which("node") is None:
-        pytest.skip("node binary unavailable")
-
     py_schema = _PRODUCT_CATALOG_PY["tools"][0]["inputSchema"]
     node_schema = _PRODUCT_CATALOG_NODE["tools"][0]["inputSchema"]
 
