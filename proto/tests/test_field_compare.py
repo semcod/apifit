@@ -312,6 +312,86 @@ class FieldCompareTests(unittest.TestCase):
         self.assertEqual(reviewed_items["decision"], "review_required")
         self.assertIs(reviewed_items["auto_apply_allowed"], False)
 
+    def test_unknown_field_type_stays_unknown_and_conflict_takes_precedence(self) -> None:
+        for bad_type in ("decimal", None, ["string", "mystery"], [], ["string", "string"]):
+            with self.subTest(bad_type=bad_type):
+                src, dst = _pair()
+                src["fields"]["price_cents"]["type"] = bad_type
+                dst["fields"]["priceCents"]["type"] = bad_type
+                res = compare_contracts(src, dst)
+                self.assertEqual(res["decision"], "unknown")
+                self.assertEqual(res["differences"][0]["kind"], "field_unknown_type")
+                self.assertEqual(res["differences"][0]["attributes"], ["type"])
+                self.assertIs(res["auto_apply_allowed"], False)
+
+        # Missing type attribute stays unknown
+        src, dst = _pair()
+        del src["fields"]["item_id"]["type"]
+        res = compare_contracts(src, dst)
+        self.assertEqual(res["decision"], "unknown")
+        self.assertEqual(res["differences"][0]["kind"], "field_unknown_type")
+
+        # Unknown type combined with hard conflict yields no_fit
+        src, dst = _pair()
+        src["fields"]["price_cents"]["type"] = "decimal"
+        src["version"] = "1.0.0"
+        dst["version"] = "2.0.0"
+        res = compare_contracts(src, dst)
+        self.assertEqual(res["decision"], "no_fit")
+        self.assertEqual({d["kind"] for d in res["differences"]}, {"field_unknown_type", "envelope_mismatch"})
+
+    def test_boolean_vs_number_and_missing_vs_null_are_no_fit(self) -> None:
+        # Type boolean vs number / integer
+        for num_type in ("number", "integer"):
+            with self.subTest(num_type=num_type):
+                src, dst = _pair()
+                src["fields"]["item_id"]["type"] = "boolean"
+                dst["fields"]["itemId"]["type"] = num_type
+                res = compare_contracts(src, dst)
+                self.assertEqual(res["decision"], "no_fit")
+                self.assertIn("type", res["differences"][0]["attributes"])
+
+        # Strict boolean flags reject 1/0 coercion
+        for attr, bad_val in (("required", 1), ("price_impact", 1), ("effect_impact", 0)):
+            with self.subTest(attr=attr, bad_val=bad_val):
+                src, dst = _pair()
+                if attr == "effect_impact":
+                    src["fields"]["item_id"][attr] = False
+                    dst["fields"]["itemId"][attr] = bad_val
+                else:
+                    src["fields"]["price_cents"][attr] = True
+                    dst["fields"]["priceCents"][attr] = bad_val
+                res = compare_contracts(src, dst)
+                self.assertEqual(res["decision"], "no_fit")
+                self.assertIn(attr, res["differences"][0]["attributes"])
+
+        # Missing attribute vs explicit None (null)
+        for attr in ("format", "required", "nullable"):
+            with self.subTest(missing_vs_null=attr):
+                src, dst = _pair()
+                if attr == "required":
+                    src["fields"]["item_id"][attr] = None
+                    dst["fields"]["itemId"].pop(attr, None)
+                else:
+                    src["fields"]["item_id"][attr] = None
+                res = compare_contracts(src, dst)
+                self.assertEqual(res["decision"], "no_fit")
+                self.assertIn(attr, res["differences"][0]["attributes"])
+
+        # Nullable true vs missing
+        src, dst = _pair()
+        src["fields"]["item_id"]["nullable"] = True
+        self.assertEqual(compare_contracts(src, dst)["decision"], "no_fit")
+
+        # Union ["string", "null"] vs "string" -> no_fit; reordered union -> mapped
+        src, dst = _pair()
+        src["fields"]["item_id"]["type"] = ["string", "null"]
+        dst["fields"]["itemId"]["type"] = "string"
+        self.assertEqual(compare_contracts(src, dst)["decision"], "no_fit")
+
+        dst["fields"]["itemId"]["type"] = ["null", "string"]
+        self.assertEqual(compare_contracts(src, dst)["decision"], "mapped")
+
 
 if __name__ == "__main__":
     unittest.main()

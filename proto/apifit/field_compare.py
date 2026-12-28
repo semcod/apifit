@@ -8,6 +8,10 @@ from .mapping import require, token
 
 SCHEMA = "semcod.apifit.contract-comparison/v1"
 ENVELOPE_FIELDS: tuple[str, ...] = ("version", "transport", "scope", "privacy", "source")
+_JSON_TYPES: frozenset[str] = frozenset(
+    {"string", "integer", "number", "boolean", "object", "array", "null"}
+)
+_UNKNOWN_KINDS: frozenset[str] = frozenset({"envelope_unknown", "field_unknown_type"})
 
 
 def _same_enum(left: Any, right: Any) -> bool:
@@ -51,6 +55,30 @@ def _effective_unit(meta: dict[str, Any]) -> Any:
 def _same_value(left: Any, right: Any) -> bool:
     """Strict equality so bool True does not equal int 1."""
     return left is right or (type(left) is type(right) and left == right)
+
+
+def _normalize_type(raw: Any) -> tuple[bool, Any]:
+    """Validate and normalize JSON Schema type declaration without coercion."""
+    if isinstance(raw, str):
+        return (raw in _JSON_TYPES, raw)
+    if (
+        isinstance(raw, list)
+        and raw
+        and all(isinstance(item, str) and item in _JSON_TYPES for item in raw)
+        and len(set(raw)) == len(raw)
+    ):
+        return (True, tuple(sorted(raw)))
+    return (False, raw)
+
+
+def _flag_value(meta: dict[str, Any], attr: str) -> tuple[bool, Any]:
+    """Read an optional boolean impact flag strictly, rejecting int/string coercion."""
+    if attr not in meta:
+        return (True, False)
+    value = meta[attr]
+    if type(value) is bool:
+        return (True, value)
+    return (False, value)
 
 
 def _field_index(spec: dict[str, Any]) -> dict[str, tuple[str, dict[str, Any]]]:
@@ -107,8 +135,27 @@ def compare_contracts(
         dst_name, dst_meta = dst_fields[key]
         aspect = f"field:{src_name}"
         mismatches: list[str] = []
-        for attr in ("type", "required", "format", "x-apifit-message"):
-            if src_meta.get(attr) != dst_meta.get(attr):
+        src_type_ok, src_type_norm = _normalize_type(src_meta.get("type"))
+        dst_type_ok, dst_type_norm = _normalize_type(dst_meta.get("type"))
+        if not src_type_ok or not dst_type_ok:
+            differences.append(
+                {
+                    "aspect": aspect,
+                    "kind": "field_unknown_type",
+                    "attributes": ["type"],
+                    "source": {"type": src_meta.get("type")},
+                    "target": {"type": dst_meta.get("type")},
+                    "material": True,
+                    "justified": bool(reasons.get(aspect, "").strip()),
+                    "justification": reasons.get(aspect),
+                }
+            )
+        elif src_type_norm != dst_type_norm:
+            mismatches.append("type")
+        for attr in ("required", "format", "x-apifit-message", "nullable"):
+            if (attr in src_meta) != (attr in dst_meta) or not _same_value(
+                src_meta.get(attr), dst_meta.get(attr)
+            ):
                 mismatches.append(attr)
         src_unit = _effective_unit(src_meta)
         dst_unit = _effective_unit(dst_meta)
@@ -125,7 +172,9 @@ def compare_contracts(
             if not _same_enum(src_meta.get("enum"), dst_meta.get("enum")):
                 mismatches.append("enum")
         for attr in ("price_impact", "effect_impact"):
-            if bool(src_meta.get(attr)) != bool(dst_meta.get(attr)):
+            src_ok, src_val = _flag_value(src_meta, attr)
+            dst_ok, dst_val = _flag_value(dst_meta, attr)
+            if not src_ok or not dst_ok or not _same_value(src_val, dst_val):
                 mismatches.append(attr)
         if mismatches:
             resolved_src = {"unit": src_unit, "items.unit": src_iu}
@@ -216,8 +265,8 @@ def compare_contracts(
 
     material_diffs = [d for d in differences if d["material"]]
     unjustified = [d for d in material_diffs if not d["justified"]]
-    unjustified_conflicts = [d for d in unjustified if d["kind"] != "envelope_unknown"]
-    unjustified_unknowns = [d for d in unjustified if d["kind"] == "envelope_unknown"]
+    unjustified_conflicts = [d for d in unjustified if d["kind"] not in _UNKNOWN_KINDS]
+    unjustified_unknowns = [d for d in unjustified if d["kind"] in _UNKNOWN_KINDS]
     if unjustified_conflicts:
         decision = "no_fit"
     elif unjustified_unknowns:
