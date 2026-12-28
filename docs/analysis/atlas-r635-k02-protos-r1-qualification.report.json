@@ -1,0 +1,162 @@
+{
+  "schema": "semcod.apifit.atlas-k02-qualification/v1",
+  "generated_at": "2026-12-28T18:03:50Z",
+  "authority": {
+    "execution_authority": false,
+    "auto_import": false,
+    "production": "HOLD"
+  },
+  "revisions": {
+    "semcod/apifit": "47a0e191040e1d310b3cce8f270de3e7f690082a",
+    "semcod/protos": "53958c7d878f46992a43f3db23e1698c82e95eda",
+    "semcod/protos_pr_21": {
+      "number": 21,
+      "state": "MERGED",
+      "head_ref_oid": "fd1b1d78f0c2f2bd9e66a8872fb10c9c16ffa565",
+      "merge_commit": "53958c7d878f46992a43f3db23e1698c82e95eda",
+      "merged_at": "2026-12-28T17:57:34Z",
+      "merged_by": "tom-sapletta-com",
+      "merge_classification": "manual-owner-override",
+      "reviews_count": 0,
+      "status_check_rollup": [
+        {
+          "context": "onedev/local-verify",
+          "state": "FAILURE",
+          "started_at": "2026-12-28T17:54:24Z"
+        }
+      ]
+    },
+    "semcod/redup": "3a11c41f319b3569378ec43948efcf10ff3ef6cb"
+  },
+  "test_runs": {
+    "semcod/protos_pytest": "211 passed in 45.37s",
+    "semcod/redup_push_ci_run_52352713711": {
+      "head_sha": "3a11c41f319b3569378ec43948efcf10ff3ef6cb",
+      "python_3_10": "SUCCESS",
+      "python_3_13": "SUCCESS"
+    }
+  },
+  "parity_matrix": [
+    {
+      "case": "U1_ms_vs_s",
+      "apifit_decision": "no_fit",
+      "apifit_diffs": ["field_mismatch:unit"],
+      "protos_ok": false,
+      "protos_kinds": ["UNIT_MISMATCH"],
+      "parity": true
+    },
+    {
+      "case": "U2_explicit_vs_missing",
+      "apifit_decision": "no_fit",
+      "apifit_diffs": ["field_mismatch:unit"],
+      "protos_ok": false,
+      "protos_kinds": ["UNIT_MISMATCH"],
+      "parity": true
+    },
+    {
+      "case": "U3_matching_unit",
+      "apifit_decision": "mapped",
+      "apifit_diffs": [],
+      "protos_ok": true,
+      "protos_kinds": [],
+      "parity": true
+    },
+    {
+      "case": "U4_blank_vs_none",
+      "apifit_decision": "mapped",
+      "apifit_diffs": [],
+      "protos_ok": true,
+      "protos_kinds": [],
+      "parity": true
+    },
+    {
+      "case": "U5_whitespace_unit_match",
+      "apifit_decision": "mapped",
+      "apifit_diffs": [],
+      "protos_ok": true,
+      "protos_kinds": [],
+      "parity": true
+    },
+    {
+      "case": "U6_missing_vs_explicit",
+      "apifit_decision": "no_fit",
+      "apifit_diffs": ["field_mismatch:unit"],
+      "protos_ok": false,
+      "protos_kinds": ["UNIT_MISMATCH"],
+      "parity": true
+    },
+    {
+      "case": "U7_array_items_unit_mismatch",
+      "apifit_decision": "no_fit",
+      "apifit_diffs": ["field_mismatch:unit"],
+      "protos_ok": false,
+      "protos_kinds": ["UNIT_MISMATCH"],
+      "parity": true
+    },
+    {
+      "case": "U7b_array_items_unit_match",
+      "apifit_decision": "mapped",
+      "apifit_diffs": [],
+      "protos_ok": true,
+      "protos_kinds": [],
+      "parity": true
+    },
+    {
+      "case": "T1_type_mismatch",
+      "apifit_decision": "no_fit",
+      "apifit_diffs": ["field_mismatch:type"],
+      "protos_ok": false,
+      "protos_kinds": ["TYPE_MISMATCH"],
+      "parity": true
+    },
+    {
+      "case": "P1_missing_required_field",
+      "apifit_decision": "no_fit",
+      "apifit_diffs": ["source_only"],
+      "protos_ok": false,
+      "protos_kinds": ["MISSING_IN_PROTO"],
+      "parity": true
+    },
+    {
+      "case": "R1_true_vs_false",
+      "apifit_decision": "no_fit",
+      "apifit_diffs": ["field_mismatch:required"],
+      "protos_ok": false,
+      "protos_kinds": ["REQUIRED_MISMATCH"],
+      "parity": true
+    },
+    {
+      "case": "R1b_false_vs_true",
+      "apifit_decision": "no_fit",
+      "apifit_diffs": ["field_mismatch:required"],
+      "protos_ok": false,
+      "protos_kinds": ["REQUIRED_MISMATCH"],
+      "parity": true
+    }
+  ],
+  "documented_semantic_differences": [
+    {
+      "case": "P1b_missing_optional_field",
+      "apifit_decision": "mapped",
+      "apifit_note": "source_only optional field has material=False",
+      "protos_errors": ["MISSING_IN_PROTO"],
+      "protos_readiness": 0.5,
+      "protos_note": "diff_fields emits MISSING_IN_PROTO ERROR regardless of requiredness"
+    },
+    {
+      "case": "proto3_implicit_presence",
+      "parse_proto_required_map": {"email": false, "id": null},
+      "default_diff": [["email", "REQUIRED_MISMATCH", "ERROR"]],
+      "strict_diff_check_proto3_presence": [
+        ["email", "REQUIRED_MISMATCH", "ERROR"],
+        ["id", "REQUIRED_MISMATCH", "WARNING"]
+      ]
+    }
+  ],
+  "summary": {
+    "direct_parity_passed": 12,
+    "direct_parity_total": 12,
+    "r1_closed_on_protos_main": true,
+    "protos_pr_21_merge_proof": "manual-owner-override"
+  }
+}
