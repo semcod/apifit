@@ -20,3 +20,6 @@
 
 [Atlas r6.35 K02 Protos R1 qualification](analysis/atlas-r635-k02-protos-r1-qualification.md) confirms `12/12` direct parity across `semcod/protos @ 53958c7d` (`PR #21`, `manual-owner-override`, `211 passed`) and `semcod/apifit @ 47a0e191`, documenting `P1b` optional-field semantics and proto3 presence.
 [Machine report](analysis/atlas-r635-k02-protos-r1-qualification.report.json) binds exact SHAs, PR `#21` checks, and per-case verdicts.
+
+[Atlas r6.36 L07 CoTutorial standards reuse qualification](analysis/atlas-r636-l07-cotutorial-standards-reuse.md) qualifies `6/6` existing local standards (`wellmanifest/registry`, `dockuri/procache`, `wellmanifest/loop`, `markpact`, `pactown`, `redeploy`) on synthetic non-executing fixtures.
+[Machine report](analysis/atlas-r636-l07-cotutorial-standards-reuse.report.json) pins exact SHAs, APIs, negative checks, and `L01` PR `#341` (`32/32`).
