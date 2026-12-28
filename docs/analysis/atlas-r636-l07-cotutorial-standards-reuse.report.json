@@ -1,0 +1,94 @@
+{
+  "schema": "semcod.apifit.atlas-l07-standards-reuse/v1",
+  "generated_at": "2026-12-28T19:37:45Z",
+  "authority": {
+    "execution_authority": false,
+    "auto_import": false,
+    "production": "HOLD",
+    "services_started": 0,
+    "deployments_executed": 0,
+    "network_calls": 0,
+    "secrets_accessed": 0
+  },
+  "revisions": {
+    "semcod/apifit": "45df55e316dbd8d4ce3e918f625c42b24bf551df",
+    "cotutorial/cotutorial_l01_pr_341": "2a54b684f46b568f4d1831923bc264406f0fc289"
+  },
+  "standards": {
+    "wellmanifest/registry": {
+      "revision": "7a37547b1d14c0a3daef43b49f00807040669346",
+      "version": "0.3.0",
+      "status": "PASS",
+      "schemas_checked": {
+        "registry-projection.schema.json": "valid",
+        "registry-sidecar.schema.json": "valid",
+        "registry-spec.schema.json": "valid"
+      },
+      "cli_build_rc": 0,
+      "menu_count": 2,
+      "gated_count": 2,
+      "sample_menu_uri": "proc://fabless/supplier/compare/v1",
+      "sample_gated_uri": "proc://fabless/supplier/order-proposal/v1",
+      "executed_operations": false
+    },
+    "dockuri/procache": {
+      "revision": "71d45ba6d2cf48933e77b3c32eaa726d35956d22",
+      "version": "0.2.1",
+      "status": "PASS",
+      "api": "procache.cache.SQLiteResponseCache",
+      "journal_mode": "wal",
+      "hit_matches_payload": true,
+      "source_observed_at_preserved": true,
+      "cache_expires_at": 1060.0,
+      "expired_after_ttl_returns_none": true,
+      "network_calls": false
+    },
+    "wellmanifest/loop": {
+      "revision": "808b04c67976d0e34addfc826baaa490bf3595c7",
+      "status": "PASS",
+      "api": "standard/conformance.py",
+      "conformance_rc": 0,
+      "bindings_verified": 9,
+      "scenarios_verified": 7,
+      "profile": "cotutorial-ecosystem-unbounded-loop",
+      "negative_manifest_errors_count": 15,
+      "negative_manifest_sample": [
+        "loopId must be non-empty",
+        "storage.engine must be 'sqlite-wal' or 'postgres'",
+        "LOOP-INV-001: durableWal and dynamicQueues must both be true"
+      ]
+    },
+    "markpact/markpact": {
+      "revision": "daa6d241623542d918232ed9205333fd123d8b13",
+      "version": "0.1.42",
+      "status": "PASS",
+      "api": "markpact.parser.parse_blocks",
+      "block_kinds": ["deps", "file", "run"],
+      "block_paths": [null, "app.py", null],
+      "executed_run_block": false
+    },
+    "pactown-com/pactown": {
+      "revision": "c77612a86260f884112c92fe7ba3866f2d49b6d0",
+      "version": "0.1.173",
+      "status": "PASS",
+      "api": "pactown.config.load_config",
+      "parsed_name": "synth-ecosystem",
+      "parsed_services": ["api"],
+      "started_services": false
+    },
+    "semcod/redeploy": {
+      "revision": "8b6b6c950513aa52dd2b3d5e5af67cde19f67f28",
+      "version": "0.2.81",
+      "status": "PASS",
+      "api": "redeploy.parse.parse_docker_ps",
+      "parsed_containers": 1,
+      "spec_loader_note": "load_migration_spec supports .yaml, .yml, and .md with markpact:config/markpact:steps",
+      "ssh_or_apply_executed": false
+    }
+  },
+  "summary": {
+    "standards_passed": 6,
+    "standards_total": 6,
+    "l01_templates_valid": "32/32"
+  }
+}
