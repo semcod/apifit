@@ -1,0 +1,89 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-029",
+  "summary": "Add fail-closed envelope checks to compare_contracts for P02 parity",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P0",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-029/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/field_compare.py",
+    "proto/tests/test_field_compare.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "379ff4dae9c1f02deb026c6e22d20d0c30511c11",
+    "targetBranch": "main",
+    "outcome": "Add fail-closed envelope checks (version, transport, scope, privacy, source) and strict require_envelope mode to compare_contracts.",
+    "nonGoals": [
+      "No live LLM calls, network dispatch, runtime deployment, or authority escalation."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Extend compare_contracts with ENVELOPE_FIELDS checks and optional require_envelope=False returning mapped, review_required, unknown, or no_fit while keeping backward compatibility.",
+      "components": [
+        {
+          "name": "field_compare",
+          "paths": [
+            "proto/apifit/field_compare.py",
+            "proto/tests/test_field_compare.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add optional keyword argument require_envelope: bool = False and ENVELOPE_FIELDS checks to compare_contracts."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=.:proto .venv/bin/pytest -q proto/tests/test_field_compare.py"
+        ],
+        "evidence": "proto/tests/test_field_compare.py"
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=.:proto .venv/bin/pytest -q"
+        ],
+        "evidence": "proto/tests/test_field_compare.py"
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "./project/governance-check.sh"
+        ],
+        "evidence": "project/ticket-029/intent.json"
+      }
+    ]
+  }
+}

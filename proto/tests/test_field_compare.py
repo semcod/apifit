@@ -132,6 +132,76 @@ class FieldCompareTests(unittest.TestCase):
         dst["fields"]["itemId"]["enum"] = ["joined", "left"]
         self.assertEqual(compare_contracts(src, dst)["decision"], "mapped")
 
+    def test_envelope_mismatch_returns_no_fit_fail_closed(self) -> None:
+        src, dst = _pair()
+        src.update(
+            {
+                "version": "1.0.0",
+                "transport": "uribus",
+                "scope": "public-redacted",
+                "privacy": "digests-only",
+                "source": "owner-local",
+            }
+        )
+        dst.update(
+            {
+                "version": "2.0.0",
+                "transport": "http-external",
+                "scope": "private-raw",
+                "privacy": "raw-source",
+                "source": "untrusted",
+            }
+        )
+        res = compare_contracts(src, dst)
+        self.assertEqual(res["decision"], "no_fit")
+        self.assertEqual(res["unjustified_material_count"], 5)
+        self.assertEqual(
+            [d["aspect"] for d in res["differences"]],
+            [
+                "envelope:version",
+                "envelope:transport",
+                "envelope:scope",
+                "envelope:privacy",
+                "envelope:source",
+            ],
+        )
+        self.assertTrue(all(d["kind"] == "envelope_mismatch" for d in res["differences"]))
+        self.assertIs(res["auto_apply_allowed"], False)
+
+    def test_envelope_missing_or_blank_returns_unknown_and_matching_maps(self) -> None:
+        src, dst = _pair()
+        strict_missing = compare_contracts(src, dst, require_envelope=True)
+        self.assertEqual(strict_missing["decision"], "unknown")
+        self.assertEqual(strict_missing["unjustified_material_count"], 5)
+        self.assertTrue(all(d["kind"] == "envelope_unknown" for d in strict_missing["differences"]))
+
+        partial_src, partial_dst = _pair()
+        partial_src["scope"] = "owner-only"
+        partial = compare_contracts(partial_src, partial_dst)
+        self.assertEqual(partial["decision"], "unknown")
+        self.assertEqual(partial["differences"][0]["aspect"], "envelope:scope")
+
+        envelope = {
+            "version": "1.0.0",
+            "transport": "uribus",
+            "scope": "public-redacted",
+            "privacy": "digests-only",
+            "source": "owner-local",
+        }
+        ok_src, ok_dst = _pair()
+        ok_src.update(envelope)
+        ok_dst.update(envelope)
+        matched = compare_contracts(ok_src, ok_dst, require_envelope=True)
+        self.assertEqual(matched["decision"], "mapped")
+        self.assertEqual(matched["differences"], [])
+
+        # Conflict takes precedence over unknown -> no_fit
+        conflict_src, conflict_dst = _pair()
+        conflict_src.update({"scope": "public-redacted"})
+        conflict_dst.update({"scope": "private-raw"})
+        conflict = compare_contracts(conflict_src, conflict_dst, require_envelope=True)
+        self.assertEqual(conflict["decision"], "no_fit")
+
 
 if __name__ == "__main__":
     unittest.main()
