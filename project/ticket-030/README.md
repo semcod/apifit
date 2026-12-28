@@ -11,7 +11,8 @@
 Zapisanie trwałego raportu `Atlas r6.32` `R04` (`docs/analysis/atlas-r632-r04-unit-parity.md`
 oraz linku w `docs/README.md`) porównującego 10 syntetycznych przypadków jednostek, `null`,
 białych znaków, wielkości liter, tablic `items.unit`, `required` i typu między
-`semcod/apifit@4c1ecab` a `semcod/protos` (`main@3cad708` i otwarty `PR #20@c5779f2`,
+`semcod/apifit@4c1ecab` a `semcod/protos` (`main@3cad708` i `PR #20@c5779f2`, scalony jako
+`manual-owner-override` `bbefa537` z identycznym drzewem `3c2f1b7df019a5b07114a0627b2198df69026dd2`;
 wyodrębnione wyłącznie przez `git archive`). Zakres nie obejmuje zmian kodu źródłowego,
 ingerencji w cudzy worktree `semcod/protos` (`ticket-005`) ani importów `Planfile`.
 

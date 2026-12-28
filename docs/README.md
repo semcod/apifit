@@ -13,4 +13,4 @@
 [Atlas r6.30 P01/P02 pilot](analysis/atlas-r630-p01-p02-pilot.md) compares historical Projan/Diagit snapshots and 6-case ApiFit/Protos contract parity.
 [Machine report](analysis/atlas-r630-p01-p02-pilot.report.json) binds digests, completeness checks and `FIT / NO-FIT / UNKNOWN` verdicts.
 
-[Atlas r6.32 R04 unit and null parity readback](analysis/atlas-r632-r04-unit-parity.md) compares 10 synthetic unit/null/whitespace/case/array/required/type cases across `apifit@4c1ecab` and `protos` (`3cad708` vs open PR `#20` `c5779f2`).
+[Atlas r6.32 R04 unit and null parity readback](analysis/atlas-r632-r04-unit-parity.md) compares 10 synthetic unit/null/whitespace/case/array/required/type cases across `apifit@4c1ecab` and `protos` (`3cad708` vs PR `#20` merged as `bbefa537`).
