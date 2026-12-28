@@ -1,0 +1,97 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-039",
+  "summary": "Implement unified local RPC contract with correlation (API-010)",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P0",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-039/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/local_rpc.py",
+    "proto/tests/test_local_rpc.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "d23a1eaf217d1addb4b277b0ce287d6d1a3c3362",
+    "targetBranch": "main",
+    "outcome": "Add versioned local RPC request/response contract with correlation, allowlisted REST/Web Serial/BLE GATT pure codecs, idempotency, timeouts, cancellation, and reconnect recovery in proto/apifit/local_rpc.py with deterministic contract tests in proto/tests/test_local_rpc.py (Refs #21).",
+    "nonGoals": [
+      "No real network, serial, USB, or BLE I/O.",
+      "No edits to proto/apifit/__init__.py, existing modules, or authority escalation."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Implement a zero-dependency pure-stdlib module proto/apifit/local_rpc.py reusing apifit.mapping.{Incompatible, require} for fail-closed schema, allowlist, secret-in-grant, wire-length, correlation, wrong-receiver, idempotency, timeout, cancel, and reconnect invariants across rest, web_serial, and ble_gatt.",
+      "components": [
+        {
+          "name": "local_rpc",
+          "paths": [
+            "proto/apifit/local_rpc.py",
+            "proto/tests/test_local_rpc.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add new module proto/apifit/local_rpc.py exporting REQUEST_SCHEMA, RESPONSE_SCHEMA, ALLOWED_TRANSPORTS, ALLOWED_STATUSES, canonical_json_bytes, payload_digest, make_request, make_response, validate_request, validate_response, RestRpcAdapter, WebSerialRpcAdapter, BleGattRpcAdapter, get_transport_adapter, and LocalRpcSession."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "ruff check proto/apifit/local_rpc.py proto/tests/test_local_rpc.py"
+        ],
+        "evidence": "proto/apifit/local_rpc.py"
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest proto/tests/test_local_rpc.py -v"
+        ],
+        "evidence": "proto/tests/test_local_rpc.py"
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "python -m pytest -q"
+        ],
+        "evidence": "proto/tests/test_local_rpc.py"
+      },
+      {
+        "criterion": "AC-04",
+        "commands": [
+          "bash project/governance-check.sh"
+        ],
+        "evidence": "project/ticket-039/intent.json"
+      }
+    ]
+  }
+}
