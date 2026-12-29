@@ -1,0 +1,99 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-052",
+  "summary": "detect const drift in field_compare and fail closed on invalid snapshot flags",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-052/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/field_compare.py",
+    "proto/apifit/completeness.py",
+    "proto/tests/test_field_compare.py",
+    "proto/tests/test_completeness.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "8cdd0b90796851c371c17c2c998340acc8c7198c",
+    "targetBranch": "main",
+    "outcome": "Detect JSON Schema const drift (including authority/gate escalation and strict bool-vs-int differences) as material mismatches in compare_contracts, and fail closed to unknown on malformed incomplete or requested_files flags in check_duplication_snapshot.",
+    "nonGoals": [
+      "Do not modify operations/dockuri.json or docs/evidence/PR-*.json.",
+      "Do not alter valid non-const field comparison or valid completeness behavior.",
+      "Do not grant execution, review, merge, or acceptance authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 4,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add strict _same_const using Draft202012Validator in proto/apifit/field_compare.py and report 'const' mismatches; validate explicit incomplete (bool) and requested_files (non-negative strict int) in proto/apifit/completeness.py.",
+      "components": [
+        {
+          "name": "apifit-field-compare",
+          "paths": [
+            "proto/apifit/field_compare.py",
+            "proto/tests/test_field_compare.py"
+          ]
+        },
+        {
+          "name": "apifit-completeness",
+          "paths": [
+            "proto/apifit/completeness.py",
+            "proto/tests/test_completeness.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto .venv/bin/python -m pytest -q -p no:cacheprovider proto/tests/test_field_compare.py proto/tests/test_completeness.py"
+        ],
+        "evidence": "Const drift returns no_fit (or review_required when justified) and malformed incomplete/requested_files flags fail closed to unknown, all matching operations/dockuri.json outputSchemas."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto .venv/bin/python -m pytest -q -p no:cacheprovider proto/tests"
+        ],
+        "evidence": "Full proto/tests suite passes."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 wellman check",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "0 errors in wellman check and GOV-PASS from governance-check.sh."
+      }
+    ]
+  }
+}
