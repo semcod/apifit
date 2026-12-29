@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from . import Incompatible, ask, fit, prepare
+from .compat_gate import evaluate_compat_gate, render_compat_gate_markdown
 from .scoped_route import TRANSPORTS, route
 from .version_probe import probe
 
@@ -146,6 +147,16 @@ def _arguments():
     routing.add_argument("address", help="URLNI address JSON or - for stdin")
     routing.add_argument("payload", nargs="?", help="Operation arguments JSON, defaults to an empty object")
     routing.add_argument("--via", choices=TRANSPORTS, required=True)
+    gate = commands.add_parser(
+        "compat-gate",
+        help="Compare pinned producer and consumer contracts before merge (offline, fail-closed)",
+    )
+    gate.add_argument("producer", help="Pinned producer contract bundle JSON or - for stdin")
+    gate.add_argument("consumer", help="Pinned consumer contract bundle JSON or - for stdin")
+    gate.add_argument("--require-envelope", action="store_true", help="Require matching envelope metadata")
+    gate_out = gate.add_mutually_exclusive_group()
+    gate_out.add_argument("--json", action="store_true", help="Emit JSON report (default)")
+    gate_out.add_argument("--markdown", action="store_true", help="Emit deterministic Markdown matrix")
     return parser, parser.parse_args()
 
 
@@ -180,6 +191,26 @@ def main():
             return serve(args.commands, args.scoped_routing)
         except ImportError:
             parser.error("Install apifit[mcp] to enable stdio")
+    if args.command == "compat-gate":
+        try:
+            if [args.producer, args.consumer].count("-") > 1:
+                raise Incompatible("multiple_stdin")
+            report = evaluate_compat_gate(
+                _load(args.producer),
+                _load(args.consumer),
+                require_envelope=args.require_envelope,
+            )
+            if args.markdown:
+                print(render_compat_gate_markdown(report), end="")
+            else:
+                print(json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2))
+            return 0 if report["gate_decision"] == "pass" else 1
+        except Incompatible as exc:
+            error = {"code": exc.code, "where": exc.where}
+        except (OSError, ValueError, RecursionError):
+            error = {"code": "invalid_document"}
+        print(json.dumps({"schema": "apifit/error/v1", "executed": False, "error": error}))
+        return 2
     try:
         result = _request(args)
         print(json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2))
