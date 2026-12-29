@@ -1,0 +1,43 @@
+{
+  "schema": "wellmanifest.urg/criterion-evidence-record/v1alpha1",
+  "task_ref": "semcod/apifit/ap-01",
+  "repository": "semcod/apifit",
+  "pr_number": 33,
+  "pr_url": "https://github.com/semcod/apifit/pull/33",
+  "head_sha": "b8393e2127372e946f30095c60b8dd6cf1ec0658",
+  "merge_commit": "6b1fda6273a856ffced6f24e29b0ef83d99f6e57",
+  "review_id": "PRR_kwDOWWCkic8AAAABhV0iSw",
+  "fixture_files": {
+    "proto/apifit/field_compare.py": "d9fd81513b47d94e1b0ca14217c15c2d36c7aabed0bb1e41426db0d1d9c56e7c"
+  },
+  "evidence_records": [
+    {
+      "criterion_id": "semcod/apifit/ap-01#primary:1023a51591824c08",
+      "criterion_version": 1,
+      "criterion_sha256": "1023a51591824c0881f758c7573d16e928eaa5a864019a90d6676527863bae6b",
+      "inventory": "development/walidacja/r618/criterion-inventory.json",
+      "source": "github.com/semcod/apifit/pull/33@6b1fda6273a856ffced6f24e29b0ef83d99f6e57",
+      "observed_at": "2026-12-28T15:21:14Z",
+      "actor": "tom-sapletta-com",
+      "verifier_actor": "app/ifuri-validator-agent",
+      "verification_command": "PYTHONPATH=proto python3 -m unittest discover -s proto/tests -p 'test_field_compare.py' -v",
+      "authority": false,
+      "acceptance_granted": false,
+      "production_gate": "HOLD"
+    },
+    {
+      "criterion_id": "semcod/apifit/ap-01#r611-residual:e28392bdf9cf1a76",
+      "criterion_version": 1,
+      "criterion_sha256": "e28392bdf9cf1a76cba6448284b2f47ecda9f8dcf19622a856e4d55750821138",
+      "inventory": "development/walidacja/r618/criterion-inventory.json",
+      "source": "github.com/semcod/apifit/pull/33@6b1fda6273a856ffced6f24e29b0ef83d99f6e57",
+      "observed_at": "2026-12-28T15:21:14Z",
+      "actor": "tom-sapletta-com",
+      "verifier_actor": "app/ifuri-validator-agent",
+      "verification_command": "PYTHONPATH=proto python3 -m unittest discover -s proto/tests -p 'test_field_compare.py' -v",
+      "authority": false,
+      "acceptance_granted": false,
+      "production_gate": "HOLD"
+    }
+  ]
+}
