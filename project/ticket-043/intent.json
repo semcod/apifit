@@ -1,0 +1,98 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-043",
+  "summary": "Implement capability adapters and transport feature discovery (API-011)",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-043/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/capability_adapters.py",
+    "proto/tests/test_capability_adapters.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "37b1423ca05be0434882712cbff143a121287a75",
+    "targetBranch": "main",
+    "outcome": "Add versioned capability adapter descriptors, strict UUID/USB/REST validation without vendor-name inference, deterministic transport feature discovery, uniform cross-transport error/status translation, and equivalent typed result routing in proto/apifit/capability_adapters.py with deterministic contract tests in proto/tests/test_capability_adapters.py (Refs #22).",
+    "nonGoals": [
+      "No real network, serial, USB, or BLE I/O.",
+      "No vendor-name/manufacturer-name heuristic inference of protocol semantics.",
+      "No edits to proto/apifit/__init__.py or existing modules."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Implement a zero-dependency pure-stdlib module proto/apifit/capability_adapters.py reusing apifit.mapping.{Incompatible, require, strict_json_equal} and apifit.local_rpc.{ALLOWED_TRANSPORTS, canonical_json_bytes, make_request, make_response, payload_digest, validate_response} for strict GATT/HOGP/UAC/USB-Serial/REST descriptors, feature discovery, error translation, and uniform cross-transport routing.",
+      "components": [
+        {
+          "name": "capability_adapters",
+          "paths": [
+            "proto/apifit/capability_adapters.py",
+            "proto/tests/test_capability_adapters.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add new module proto/apifit/capability_adapters.py exporting DESCRIPTOR_SCHEMA, DISCOVERY_SCHEMA, ERROR_TRANSLATION_SCHEMA, SUPPORTED_PROFILES, GATT_PROPERTIES, USB_CAPABILITIES, REST_METHODS, TransportFailure, normalize_uuid, validate_adapter_descriptor, discover_transport_features, translate_transport_error, equivalent_result, and CapabilityRouter."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "ruff check proto/apifit/capability_adapters.py proto/tests/test_capability_adapters.py"
+        ],
+        "evidence": "proto/apifit/capability_adapters.py"
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest proto/tests/test_capability_adapters.py -v"
+        ],
+        "evidence": "proto/tests/test_capability_adapters.py"
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "python -m pytest -q"
+        ],
+        "evidence": "proto/tests/test_capability_adapters.py"
+      },
+      {
+        "criterion": "AC-04",
+        "commands": [
+          "bash project/governance-check.sh"
+        ],
+        "evidence": "project/ticket-043/intent.json"
+      }
+    ]
+  }
+}
