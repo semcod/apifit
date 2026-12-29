@@ -1,0 +1,98 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-044",
+  "summary": "Add URIFront and multi-org frontend API contract verifier",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P0",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-044/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/frontend_contract.py",
+    "proto/tests/test_frontend_contract.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "872f738e954a91d24c0fdb97555261a00759e7ad",
+    "targetBranch": "main",
+    "outcome": "Add pure-stdlib URIFront and multi-org frontend API manifest and synthetic fixture verifier in proto/apifit/frontend_contract.py with deterministic contract tests in proto/tests/test_frontend_contract.py.",
+    "nonGoals": [
+      "No real network I/O, credential storage, or UI runtime execution.",
+      "No edits to proto/apifit/__init__.py or existing modules.",
+      "No new runtime dependencies or production data admission."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Implement a zero-dependency module proto/apifit/frontend_contract.py reusing apifit.mapping.{Incompatible, _validate, require, schema} to validate declarative frontend manifests (states, distinct URNs, protocol/command idempotency, svg_image capability limits, org scoping, zero credentials/HTTP endpoints) and synthetic fixtures with FakturApp2 and Fabless pilot fixtures.",
+      "components": [
+        {
+          "name": "frontend_contract",
+          "paths": [
+            "proto/apifit/frontend_contract.py",
+            "proto/tests/test_frontend_contract.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add new module proto/apifit/frontend_contract.py exporting FRONTEND_CONTRACT_SCHEMA, FRONTEND_FIXTURE_RESULT_SCHEMA, REQUIRED_VIEW_STATES, ALLOWED_ADAPTER_PROTOCOLS, ALLOWED_OPERATION_KINDS, ALLOWED_RENDER_MODES, ALLOWED_CACHE_POLICIES, ALLOWED_DATA_CLASSIFICATIONS, FORBIDDEN_CREDENTIAL_KEYS, validate_frontend_manifest, and verify_frontend_fixture."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "ruff check proto/apifit/frontend_contract.py proto/tests/test_frontend_contract.py"
+        ],
+        "evidence": "proto/apifit/frontend_contract.py"
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest proto/tests/test_frontend_contract.py -v"
+        ],
+        "evidence": "proto/tests/test_frontend_contract.py"
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "python -m pytest -q"
+        ],
+        "evidence": "proto/tests/test_frontend_contract.py"
+      },
+      {
+        "criterion": "AC-04",
+        "commands": [
+          "bash project/governance-check.sh"
+        ],
+        "evidence": "project/ticket-044/intent.json"
+      }
+    ]
+  }
+}
