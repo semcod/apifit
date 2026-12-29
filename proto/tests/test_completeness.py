@@ -171,5 +171,46 @@ class TestCompleteness(unittest.TestCase):
         self.assertIs(agg["grants_execution_authority"], False)
 
 
+    def test_diagit_malformed_negative_and_zero_counts_fail_closed(self) -> None:
+        import json
+
+        from jsonschema import Draft202012Validator
+
+        manifest = json.loads((PROTO_ROOT.parent / "operations" / "dockuri.json").read_text(encoding="utf-8"))
+        agg_schema = next(
+            op["outputSchema"] for op in manifest["operations"] if op["id"] == "check_snapshot_completeness"
+        )
+        agg_validator = Draft202012Validator(agg_schema)
+
+        for payload in (
+            {"incomplete": False, "completed": 5, "total": "100"},
+            {"incomplete": False, "completed": "5", "total": 100},
+            {"incomplete": False, "completed": -5, "total": -1},
+            {"incomplete": False, "completed": 5, "total": True},
+        ):
+            with self.subTest(payload=payload):
+                res = check_diagit_audit(payload)
+                self.assertEqual(res["status"], "unknown")
+                self.assertIs(res["complete"], False)
+                self.assertIn("P01-DIAGIT-COUNT-INVALID", {f["code"] for f in res["findings"]})
+                agg = check_snapshot_completeness(diagit=payload)
+                agg_validator.validate(agg)
+                self.assertEqual(agg["decision"], "unknown")
+                self.assertIs(agg["complete"], False)
+                self.assertIs(agg["auto_apply_allowed"], False)
+                self.assertIs(agg["grants_execution_authority"], False)
+
+        zero_total = check_diagit_audit({"incomplete": False, "completed": 0, "total": 0})
+        self.assertEqual(zero_total["status"], "incomplete")
+        self.assertIs(zero_total["complete"], False)
+        self.assertIn("P01-DIAGIT-ZERO-TOTAL", {f["code"] for f in zero_total["findings"]})
+        agg_zero = check_snapshot_completeness(diagit={"incomplete": False, "completed": 0, "total": 0})
+        agg_validator.validate(agg_zero)
+        self.assertEqual(agg_zero["decision"], "incomplete")
+        self.assertIs(agg_zero["complete"], False)
+        self.assertIs(agg_zero["auto_apply_allowed"], False)
+        self.assertIs(agg_zero["grants_execution_authority"], False)
+
+
 if __name__ == "__main__":
     unittest.main()
