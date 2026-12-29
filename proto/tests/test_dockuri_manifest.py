@@ -51,7 +51,7 @@ class ApifitDockuriManifestTests(unittest.TestCase):
         self.assertIs(manifest["grants_execution_authority"], False)
 
         ops = manifest["operations"]
-        self.assertEqual(len(ops), 5)
+        self.assertEqual(len(ops), 6)
         ids = [op["id"] for op in ops]
         uris = [op["uri"] for op in ops]
         self.assertEqual(len(ids), len(set(ids)))
@@ -316,6 +316,61 @@ class ApifitDockuriManifestTests(unittest.TestCase):
             {**verified, "extra_field": "unexpected"},
         ):
             self.assertFalse(fx_validator.is_valid(forged))
+
+    def test_evaluate_compat_gate_output_schema_validates_live_verdicts_and_rejects_escalation(
+        self,
+    ) -> None:
+        if str(PROTO_DIR) not in sys.path:
+            sys.path.insert(0, str(PROTO_DIR))
+        from apifit.compat_gate import evaluate_compat_gate
+        from jsonschema import Draft202012Validator
+
+        op = self._operation_by_id("evaluate_compat_gate")
+        validator = Draft202012Validator(op["outputSchema"])
+        self.assertIs(op["outputSchema"]["additionalProperties"], False)
+
+        rev_a = "05d0dd75b1890e571971b5e6c812b66644a072c1"
+        rev_b = "f78043835e63bfb6c3633699285bb7d20672ed12"
+        contract_ok = {
+            "fields": {
+                "status": {"type": "string", "enum": ["PASS", "UNKNOWN"], "required": True},
+            }
+        }
+        contract_fail = {
+            "fields": {
+                "status": {"type": "string", "enum": ["FAIL", "PASS", "UNKNOWN"], "required": True},
+            }
+        }
+
+        res_pass = evaluate_compat_gate(
+            {"repository": "wellmanifest/report", "revision": rev_a, "contracts": {"c1": contract_ok}},
+            {"repository": "wellmanifest/validation-attestation", "revision": rev_b, "contracts": {"c1": contract_ok}},
+        )
+        self.assertEqual(res_pass["gate_decision"], "pass")
+        self.assertEqual(list(validator.iter_errors(res_pass)), [])
+
+        res_block = evaluate_compat_gate(
+            {"repository": "wellmanifest/report", "revision": rev_a, "contracts": {"c1": contract_fail}},
+            {"repository": "wellmanifest/validation-attestation", "revision": rev_b, "contracts": {"c1": contract_ok}},
+        )
+        self.assertEqual(res_block["gate_decision"], "block")
+        self.assertEqual(list(validator.iter_errors(res_block)), [])
+
+        res_hold = evaluate_compat_gate(
+            {"repository": "wellmanifest/report", "revision": "invalid-pin", "contracts": {"c1": contract_ok}},
+            {"repository": "wellmanifest/validation-attestation", "revision": rev_b, "contracts": {"c1": contract_ok}},
+        )
+        self.assertEqual(res_hold["gate_decision"], "hold_unknown")
+        self.assertEqual(list(validator.iter_errors(res_hold)), [])
+
+        for forged in (
+            {**res_pass, "auto_apply_allowed": True},
+            {**res_pass, "grants_authority": True},
+            {**res_pass, "advisory_only": False},
+            {**res_pass, "gate_decision": "approved"},
+            {**res_pass, "extra_field": "unexpected"},
+        ):
+            self.assertFalse(validator.is_valid(forged))
 
 
 if __name__ == "__main__":
