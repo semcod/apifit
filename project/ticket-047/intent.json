@@ -1,0 +1,89 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-047",
+  "summary": "Publish versioned criterion evidence PR-25.json for AP-02",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-047/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/evidence/PR-25.json",
+    "proto/tests/test_declarative_adapter.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "70af898e1cbd396a181e61d1c468bad918c11d0d",
+    "targetBranch": "main",
+    "outcome": "Publish versioned read-only criterion evidence docs/evidence/PR-25.json binding both semcod/apifit/ap-02 P01 criteria to merged PR #25 (app/ifuri-validator-agent review PRR_kwDOWWCkic8AAAABhIBqLQ) without granting authority or formal acceptance.",
+    "nonGoals": [
+      "Modifying proto/apifit/* production source modules.",
+      "Granting execution, import, or formal Atlas criterion acceptance authority.",
+      "Modifying unrelated tickets or worktrees."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add docs/evidence/PR-25.json using the existing wellmanifest.urg/criterion-evidence-record/v1alpha1 schema and pin proto/apifit/declarative_adapter.py SHA-256, verified by a strict duplicate-key and HOLD-flag test in proto/tests/test_declarative_adapter.py.",
+      "components": [
+        {
+          "name": "ap02-criterion-evidence",
+          "paths": [
+            "docs/evidence/PR-25.json",
+            "proto/tests/test_declarative_adapter.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto python3 -B -m unittest discover -s proto/tests -p 'test_declarative_adapter.py' -v"
+        ],
+        "evidence": "10 tests OK including strict duplicate-key, SHA-256 pin, distinct verifier, and HOLD verification for docs/evidence/PR-25.json."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto pytest -p no:wellmanifest_governance proto/tests -q"
+        ],
+        "evidence": "All proto/tests pass with 0 failures."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "GOV-PASS (0 errors, 0 warnings)."
+      }
+    ]
+  }
+}
