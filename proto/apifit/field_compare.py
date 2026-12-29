@@ -102,6 +102,22 @@ def _field_index(spec: dict[str, Any]) -> dict[str, tuple[str, dict[str, Any]]]:
     return index
 
 
+def _error_list(spec: dict[str, Any]) -> list[str]:
+    raw = spec.get("errors", [])
+    require(
+        isinstance(raw, list) and all(isinstance(item, str) and bool(item.strip()) for item in raw),
+        "invalid_contract",
+        "errors",
+    )
+    return sorted(set(raw))
+
+
+def _effects_dict(spec: dict[str, Any]) -> dict[str, Any]:
+    raw = spec.get("effects", {})
+    require(isinstance(raw, dict), "invalid_contract", "effects")
+    return raw
+
+
 def compare_contracts(
     source: dict[str, Any],
     target: dict[str, Any],
@@ -245,8 +261,8 @@ def compare_contracts(
         else:
             mappings.append({"from": src_name, "to": dst_name, "key": key})
 
-    src_errors = sorted(set(src.get("errors", [])))
-    dst_errors = sorted(set(dst.get("errors", [])))
+    src_errors = _error_list(src)
+    dst_errors = _error_list(dst)
     if src_errors != dst_errors:
         differences.append(
             {
@@ -260,9 +276,9 @@ def compare_contracts(
             }
         )
 
-    src_effects = src.get("effects", {})
-    dst_effects = dst.get("effects", {})
-    if src_effects != dst_effects:
+    src_effects = _effects_dict(src)
+    dst_effects = _effects_dict(dst)
+    if not _same_const(src_effects, dst_effects):
         differences.append(
             {
                 "aspect": "effects",

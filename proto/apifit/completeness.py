@@ -7,6 +7,9 @@ SCHEMA = "semcod.apifit.snapshot-completeness/v1"
 INCOMPLETE_STATUSES: frozenset[str] = frozenset(
     {"cancelled", "canceled", "partial", "incomplete", "timeout", "failed", "error"}
 )
+COMPLETE_STATUSES: frozenset[str] = frozenset(
+    {"ok", "pass", "passed", "complete", "completed", "success", "succeeded", "clean"}
+)
 
 
 def _strict_int(value: Any) -> int | None:
@@ -101,8 +104,8 @@ def check_duplication_snapshot(snapshot: Any) -> dict[str, Any]:
             }
         )
     raw_status = snapshot.get("status")
-    norm_status = str(raw_status).strip().lower() if raw_status is not None else ""
-    if snapshot.get("incomplete") is True or norm_status in INCOMPLETE_STATUSES:
+    incomplete_emitted = False
+    if snapshot.get("incomplete") is True:
         findings.append(
             {
                 "code": "P01-SNAPSHOT-INCOMPLETE",
@@ -110,6 +113,35 @@ def check_duplication_snapshot(snapshot: Any) -> dict[str, Any]:
                 "message": "snapshot marks itself incomplete or ended in a non-complete status",
             }
         )
+        incomplete_emitted = True
+    if "status" in snapshot and raw_status is not None:
+        if not isinstance(raw_status, str) or not raw_status.strip():
+            findings.append(
+                {
+                    "code": "P01-SNAPSHOT-STATUS-UNKNOWN",
+                    "severity": "unknown",
+                    "message": "snapshot status must be a non-empty string",
+                }
+            )
+        else:
+            norm_status = raw_status.strip().lower()
+            if norm_status in INCOMPLETE_STATUSES:
+                if not incomplete_emitted:
+                    findings.append(
+                        {
+                            "code": "P01-SNAPSHOT-INCOMPLETE",
+                            "severity": "incomplete",
+                            "message": "snapshot marks itself incomplete or ended in a non-complete status",
+                        }
+                    )
+            elif norm_status not in COMPLETE_STATUSES:
+                findings.append(
+                    {
+                        "code": "P01-SNAPSHOT-STATUS-UNKNOWN",
+                        "severity": "unknown",
+                        "message": f"snapshot status '{norm_status}' is not a recognized complete status",
+                    }
+                )
 
     status = _overall_status(findings)
     return {
@@ -156,15 +188,33 @@ def check_diagit_audit(audit: Any) -> dict[str, Any]:
         )
 
     raw_status = audit.get("status")
-    norm_status = str(raw_status).strip().lower() if raw_status is not None else ""
-    if norm_status in INCOMPLETE_STATUSES:
-        findings.append(
-            {
-                "code": "P01-DIAGIT-NON-COMPLETE-STATUS",
-                "severity": "incomplete",
-                "message": f"diagit audit status '{norm_status}' is not complete",
-            }
-        )
+    if "status" in audit and raw_status is not None:
+        if not isinstance(raw_status, str) or not raw_status.strip():
+            findings.append(
+                {
+                    "code": "P01-DIAGIT-STATUS-UNKNOWN",
+                    "severity": "unknown",
+                    "message": "diagit audit status must be a non-empty string",
+                }
+            )
+        else:
+            norm_status = raw_status.strip().lower()
+            if norm_status in INCOMPLETE_STATUSES:
+                findings.append(
+                    {
+                        "code": "P01-DIAGIT-NON-COMPLETE-STATUS",
+                        "severity": "incomplete",
+                        "message": f"diagit audit status '{norm_status}' is not complete",
+                    }
+                )
+            elif norm_status not in COMPLETE_STATUSES:
+                findings.append(
+                    {
+                        "code": "P01-DIAGIT-STATUS-UNKNOWN",
+                        "severity": "unknown",
+                        "message": f"diagit audit status '{norm_status}' is not a recognized complete status",
+                    }
+                )
 
     done: int | None = None
     for count_key in ("completed", "processed", "scanned"):
@@ -211,6 +261,14 @@ def check_diagit_audit(audit: Any) -> dict[str, Any]:
                 "code": "P01-DIAGIT-PARTIAL-COUNT",
                 "severity": "incomplete",
                 "message": f"diagit processed {done} of {total} items",
+            }
+        )
+    elif done is not None and total is not None and total > 0 and done > total:
+        findings.append(
+            {
+                "code": "P01-DIAGIT-COUNT-INVALID",
+                "severity": "unknown",
+                "message": f"diagit processed count {done} exceeds total {total}",
             }
         )
 
