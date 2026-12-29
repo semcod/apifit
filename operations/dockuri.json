@@ -1,0 +1,116 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "semcod-apifit",
+  "repository": "https://github.com/semcod/apifit",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "validate_frontend_manifest",
+      "name": "validate_frontend_manifest",
+      "uri": "proc://semcod-apifit/validate-frontend-manifest/v1",
+      "desc": "Validate a URIFront / multi-org frontend API contract manifest without network I/O or execution authority.",
+      "effects": ["pure"],
+      "runtimeRef": "proto/apifit/frontend_contract.py:validate_frontend_manifest",
+      "tags": ["apifit", "urifront", "frontend", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["manifest"],
+        "properties": {
+          "manifest": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "verify_frontend_fixture",
+      "name": "verify_frontend_fixture",
+      "uri": "proc://semcod-apifit/verify-frontend-fixture/v1",
+      "desc": "Verify a synthetic frontend fixture against a URIFront API contract manifest read-only.",
+      "effects": ["pure"],
+      "runtimeRef": "proto/apifit/frontend_contract.py:verify_frontend_fixture",
+      "tags": ["apifit", "urifront", "frontend", "verify"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["manifest", "fixture"],
+        "properties": {
+          "manifest": {"type": "object"},
+          "fixture": {"type": "object"},
+          "data_classification": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "compare_contracts",
+      "name": "compare_contracts",
+      "uri": "proc://semcod-apifit/compare-contracts/v1",
+      "desc": "Compare source and target API contracts for field, unit, error, and effect compatibility without granting authority.",
+      "effects": ["pure"],
+      "runtimeRef": "proto/apifit/field_compare.py:compare_contracts",
+      "tags": ["apifit", "ap-01", "compare"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "target"],
+        "properties": {
+          "source": {"type": "object"},
+          "target": {"type": "object"},
+          "justifications": {"type": ["object", "null"]},
+          "require_envelope": {"type": "boolean"}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "check_duplication_snapshot",
+      "name": "check_duplication_snapshot",
+      "uri": "proc://semcod-apifit/check-duplication-snapshot/v1",
+      "desc": "Validate a duplication analysis snapshot for completeness and invariants read-only.",
+      "effects": ["pure"],
+      "runtimeRef": "proto/apifit/completeness.py:check_duplication_snapshot",
+      "tags": ["apifit", "completeness", "duplication"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["snapshot"],
+        "properties": {
+          "snapshot": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "check_snapshot_completeness",
+      "name": "check_snapshot_completeness",
+      "uri": "proc://semcod-apifit/check-snapshot-completeness/v1",
+      "desc": "Evaluate combined completeness across optional duplication, diagit, and file-count snapshots read-only.",
+      "effects": ["pure"],
+      "runtimeRef": "proto/apifit/completeness.py:check_snapshot_completeness",
+      "tags": ["apifit", "completeness", "readback"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "duplication": {},
+          "diagit": {},
+          "file_counts": {"type": ["object", "null"]}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    }
+  ]
+}
