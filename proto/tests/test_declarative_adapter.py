@@ -3,16 +3,18 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import subprocess
 import sys
 import unittest
-from unittest.mock import patch
 from pathlib import Path
+from unittest.mock import patch
 
 PROTO_ROOT = Path(__file__).resolve().parents[1]
 if str(PROTO_ROOT) not in sys.path:
     sys.path.insert(0, str(PROTO_ROOT))
 
-from apifit.declarative_adapter import evaluate_dual_transport_adapter  # noqa: E402
+from apifit.declarative_adapter import evaluate_dual_transport_adapter
 
 
 def _specs() -> tuple[dict, dict]:
@@ -200,19 +202,48 @@ class DeclarativeAdapterTests(unittest.TestCase):
         self.assertEqual(doc["merge_commit"], "8b6cf723e29714f8ed310ac05a83f071bb0c2c6b")
         self.assertEqual(doc["review_id"], "PRR_kwDOWWCkic8AAAABhIBqLQ")
 
+        self.assertEqual(doc["head_sha"], "384b84841bf8ef10e0c1e419b1a28f0a6b67306a")
+        self.assertEqual(doc["pr_url"], "https://github.com/semcod/apifit/pull/25")
+        self.assertEqual(
+            set(doc["fixture_files"]),
+            {
+                "proto/apifit/declarative_adapter.py",
+            },
+        )
         for rel_path, expected_sha in doc["fixture_files"].items():
-            actual_sha = hashlib.sha256((repo_root / rel_path).read_bytes()).hexdigest()
-            self.assertEqual(actual_sha, expected_sha, rel_path)
+            # Read the file as merged, even if a later commit changed it.
+            ref = doc["merge_commit"] + ":" + rel_path
+            source = subprocess.check_output(
+                ["git", "--no-replace-objects", "cat-file", "blob", ref],
+                cwd=repo_root,
+                env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},
+            )
+            self.assertEqual(hashlib.sha256(source).hexdigest(), expected_sha, ref)
+
+        # Separately preserve the working-file check from the evidence publication.
+        # This version first appeared on main in PR #26.
+        current = repo_root / "proto/apifit/declarative_adapter.py"
+        self.assertEqual(
+            hashlib.sha256(current.read_bytes()).hexdigest(),
+            "4603c655a52cf0b1e64a0b2e270793231fb50a31c0e144d800c2a5ba46cf2490",
+        )
 
         records = doc["evidence_records"]
-        self.assertEqual(len(records), 2)
-        expected_ids = {
-            "semcod/apifit/ap-02#primary:66c31ca9ba5a191c",
-            "semcod/apifit/ap-02#r611-residual:9679bc5b199a161f",
+        expected_digests = {
+            "semcod/apifit/ap-02#primary:66c31ca9ba5a191c": (
+                "66c31ca9ba5a191cbda8ffd2649f8f005eb2781dbd662ebee871d996fdaa2eba"
+            ),
+            "semcod/apifit/ap-02#r611-residual:9679bc5b199a161f": (
+                "9679bc5b199a161f799227717b00b4f414ff31213b19e29cb9ff5d3969a3d49e"
+            ),
         }
-        self.assertEqual({rec["criterion_id"] for rec in records}, expected_ids)
+        self.assertEqual(len(records), len(expected_digests))
+        self.assertEqual({rec["criterion_id"] for rec in records}, set(expected_digests))
         for rec in records:
             self.assertEqual(rec["criterion_version"], 1)
+            expected_source = doc["pr_url"].removeprefix("https://") + "@" + doc["merge_commit"]
+            self.assertEqual(rec["source"], expected_source)
+            self.assertEqual(rec["criterion_sha256"], expected_digests[rec["criterion_id"]])
             self.assertNotEqual(rec["actor"], rec["verifier_actor"])
             self.assertIs(rec["authority"], False)
             self.assertIs(rec["acceptance_granted"], False)

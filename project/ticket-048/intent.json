@@ -1,0 +1,93 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-048",
+  "summary": "Pin AP-01 and AP-02 evidence to source merges",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-048/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/evidence/PR-25.json",
+    "docs/evidence/PR-33.json",
+    "proto/tests/test_declarative_adapter.py",
+    "proto/tests/test_field_compare.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "0ebdd0fb8275658f82022c945550d64b41506e5a",
+    "targetBranch": "main",
+    "outcome": "Pin AP-01 and AP-02 evidence to source merges and keep execution and acceptance disabled.",
+    "nonGoals": [
+      "Changing runtime behavior or granting authority.",
+      "Changing other tickets or the Atlas task register."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 4,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Read exact fixture blobs at the reviewed merge commit from local Git history. Check the historical SHA-256 separately from later working files. Keep the existing evidence schema.",
+      "components": [
+        {
+          "name": "criterion-evidence",
+          "paths": [
+            "docs/evidence/PR-33.json",
+            "proto/tests/test_field_compare.py",
+            "docs/evidence/PR-25.json",
+            "proto/tests/test_declarative_adapter.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the evidence and regression tests together in a reviewed change."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q -p no:cacheprovider proto/tests"
+        ],
+        "evidence": "All fixture digests match the pinned commit."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest -q -p no:cacheprovider proto/tests"
+        ],
+        "evidence": "Regression checks retain the evidence identity and HOLD state."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "./project/governance-check.sh",
+          "wellman check"
+        ],
+        "evidence": "The managed checks report zero errors."
+      }
+    ]
+  }
+}
