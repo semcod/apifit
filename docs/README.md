@@ -26,3 +26,9 @@
 
 [Atlas r6.37 M01 CoTutorial kernel and L02 reDUP consumer qualification](analysis/atlas-r637-m01-l02-cotutorial-kernel-and-redup-qualification.md) records the rebuilt Rust kernel (`49240031db71`), `8/8` PL/EN negation checks, `43/43` + `22/22` Stage 3 acceptance, live Python->Node `v20.19.5` exchange, `ticket/224` blocker receipt, and `reDUP 0.4.49` synthetic + `semcod/gitev` (`165` files, `11` groups) scans.
 [Machine report](analysis/atlas-r637-m01-l02-cotutorial-kernel-and-redup-qualification.report.json) pins exact digests, counts, and `NOT_RUN` boundaries.
+
+[Atlas r6.39 O01 cross-repo ApiFit, CoTutorial closure_cli and URIBus parity qualification](analysis/atlas-r639-o01-apifit-cotutorial-uribus-parity.md) confirms `7/7` differential parity, `12/12` `closure_cli run-b5`, `277` ApiFit tests, `190` URIBus tests (`8 skipped`), and raw `Decimal` round-trip.
+[Machine report](analysis/atlas-r639-o01-apifit-cotutorial-uribus-parity.report.json) binds exact SHAs, verdicts, and `NOT_RUN` boundaries.
+
+[Atlas r6.42 R1-R3 cross-repo contracts, evidence qualification, and benchmark report](analysis/atlas-r642-r1-r3-reactor-contracts-evidence-benchmark.md) records fresh `2026-12-29` read-only measurements across `uri2flow`, `uriprocess`, `apifit`, `cotutorial@4eb6fdb`, `validation-attestation`, `uribus@fd789c1` (`206 passed, 8 skipped`), and `uribench`, plus `6/6` R1 2-fixture and `4/4` R2 evidence qualification probes.
+[Machine report](analysis/atlas-r642-r1-r3-reactor-contracts-evidence-benchmark.report.json) pins exact SHAs, wall timings, `uri3` dependency gap (`LIM-DEPENDENCY-005`), host disk observation (`24G`, `99%`), and explicit `null`/`NOT_RUN` unmeasured metrics.

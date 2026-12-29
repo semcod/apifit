@@ -1,0 +1,185 @@
+{
+  "schema": "atlas-r642-r1-r3-qualification-report/v1",
+  "release": "r6.42",
+  "review_labels": ["R0", "R1", "R2", "R3", "R4"],
+  "ticket": "ticket-042",
+  "owner": "semcod/apifit",
+  "captured_at": "2026-12-29T08:04:35Z",
+  "source_revision": "e8540034f5aaf1505c78ee7dd2940c2e8de74d9a",
+  "docs_standard_revision": "3c44d73f5c8c80d4db7c46777b9fc82439343d3f",
+  "new_canonical_ids_created": 0,
+  "execution_authority": false,
+  "acceptance_granted": false,
+  "auto_import": false,
+  "production_gate": "HOLD",
+  "r0_observer_continuity": {
+    "urireactor_head": "0bcdb1a63b3aea6cb60102bf31906a69921f3a00",
+    "service": "urireactor-atlas-r6182.service",
+    "result": "success",
+    "exec_main_status": 0,
+    "last_start_local": "Tue 2026-12-29 09:00:01 CET",
+    "last_exit_local": "Tue 2026-12-29 09:00:12 CET",
+    "disk_root": "/dev/mapper/ubuntu--vg-ubuntu--lv  1.9T  1.9T   24G  99% /",
+    "production_soak_24h": "NOT_RUN",
+    "execution_authority": false
+  },
+  "checks": {
+    "tellmesh/uri2flow_io_contract": {
+      "sha": "cb246f22a260e0cb0fe72214198134c4c6116fa7",
+      "command": "python3 -B -m pytest -p no:asyncio -p no:cacheprovider -q tests/test_io_contract.py",
+      "rc": 0,
+      "wall_s": 1.261,
+      "retries": 0,
+      "summary": "2 passed in 0.02s"
+    },
+    "tellmesh/uri2flow_unit_collection": {
+      "sha": "cb246f22a260e0cb0fe72214198134c4c6116fa7",
+      "command": "python3 -B -m pytest -p no:asyncio -p no:cacheprovider -q --ignore=tests/integration tests",
+      "rc": 2,
+      "wall_s": 1.314,
+      "retries": 0,
+      "summary": "5 errors in 0.24s",
+      "gap_code": "LIM-DEPENDENCY-005",
+      "reason": "ModuleNotFoundError: No module named 'uri3' in system Python (no local .venv)"
+    },
+    "wellmanifest/uriprocess": {
+      "sha": "48190d2d310d3d8b02276a6e200228373e4035d5",
+      "command": ".venv/bin/python -B -m unittest discover -s tests",
+      "rc": 0,
+      "wall_s": 0.848,
+      "retries": 0,
+      "summary": "Ran 37 tests in 0.836s OK"
+    },
+    "semcod/apifit": {
+      "sha": "e8540034f5aaf1505c78ee7dd2940c2e8de74d9a",
+      "command": ".venv/bin/python -B -m pytest -p no:cacheprovider -q proto/tests",
+      "rc": 0,
+      "wall_s": 6.117,
+      "retries": 0,
+      "summary": "277 passed, 37 subtests passed in 5.29s"
+    },
+    "cotutorial/cotutorial_closure": {
+      "sha": "4eb6fdb6bf364b70eedf5cc3fe669abf1cd1b06c",
+      "command": ".venv/bin/python -B -m pytest -p no:wellmanifest_governance -p no:asyncio -p no:cacheprovider -q tests/test_closure_cli.py tests/test_cotutorial_closure_b2_b4.py tests/test_cotutorial_closure_b5.py tests/test_evidence_acceptance.py tests/test_registry_evidence.py",
+      "rc": 0,
+      "wall_s": 3.624,
+      "retries": 0,
+      "summary": "55 passed, 85 subtests passed in 3.24s",
+      "note": "Primary checkout has untracked cotutorial.zip (preserved); invoked with -p no:wellmanifest_governance."
+    },
+    "wellmanifest/validation-attestation": {
+      "sha": "3839e97cfec37a421df3918d540caaaf2dc96fb6",
+      "command": ".venv/bin/python -B -m unittest discover -s tests",
+      "rc": 0,
+      "wall_s": 0.161,
+      "retries": 0,
+      "summary": "Ran 31 tests in 0.132s OK"
+    },
+    "uritime/uribus": {
+      "sha": "fd789c11eac8e50ad296f93835585af5424fd0e5",
+      "command": ".venv/bin/python -B -m pytest -p no:cacheprovider -q",
+      "rc": 0,
+      "wall_s": 10.088,
+      "retries": 0,
+      "summary": "206 passed, 8 skipped, 39 subtests passed in 9.54s"
+    },
+    "wellmanifest/uribench": {
+      "sha": "288694b94a233bfd14ff11331e807600abad46d9",
+      "command": "python3 -B -m pytest -p no:asyncio -p no:cacheprovider -q",
+      "rc": 0,
+      "wall_s": 1.191,
+      "retries": 0,
+      "summary": "15 passed in 0.19s"
+    }
+  },
+  "r1_two_fixture_probe": {
+    "api": "apifit.mapping.{verify_round_trip,translate,strict_json_equal}",
+    "agreed": "6/6",
+    "cases": [
+      {
+        "case": "fixture1_valid_metadata_only_roundtrip",
+        "expected": "ACCEPT",
+        "outcome": "ACCEPT",
+        "lossless": true,
+        "execution_allowed": false
+      },
+      {
+        "case": "fixture2_version_conflict",
+        "expected": "REJECT",
+        "outcome": "REJECT",
+        "detail": "request_source contractVersion/const"
+      },
+      {
+        "case": "fixture2_execution_authority_denied",
+        "expected": "REJECT",
+        "outcome": "REJECT",
+        "detail": "request_source executionAllowed/const"
+      },
+      {
+        "case": "fixture2_missing_required_artifactRef",
+        "expected": "REJECT",
+        "outcome": "REJECT",
+        "detail": "request_source required"
+      },
+      {
+        "case": "fixture2_missing_vs_null_distinct",
+        "expected": "REJECT",
+        "outcome": "REJECT",
+        "detail": "strict_json_equal({}, {note: None})=False"
+      },
+      {
+        "case": "fixture2_unknown_type",
+        "expected": "REJECT",
+        "outcome": "REJECT",
+        "detail": "UnknownType: Unknown type 'nonexistent_type'"
+      }
+    ]
+  },
+  "r2_evidence_qualification_probe": {
+    "agreed": "4/4",
+    "cases": [
+      {
+        "case": "valid_bound_evidence",
+        "verdict": "QUALIFIED_READBACK_MATCH",
+        "acceptance_granted": false,
+        "production_gate": "HOLD"
+      },
+      {
+        "case": "stale_revision_evidence",
+        "verdict": "STALE_EVIDENCE_REJECTED"
+      },
+      {
+        "case": "missing_criterion_digest",
+        "verdict": "INCOMPLETE_CRITERION_REJECTED"
+      },
+      {
+        "case": "execution_authority_true_rejected",
+        "verdict": "REJECTED_EXECUTION_AUTHORITY"
+      }
+    ]
+  },
+  "r4_business_gates": {
+    "fabless_head": "7120ad493f28ef19a7546859cf1ad237e340cf84",
+    "anonflow_head": "7ee5dbff3cd82f282097110f3586745be0010c07",
+    "ticket_016": "HOLD",
+    "dot_localhost": "HOLD",
+    "real_anonflow_exchange": "HOLD"
+  },
+  "overnight_settlement_notes": {
+    "semcod/planfile#675": {
+      "ticket": "ticket-459",
+      "head_sha": "cfb6905d606ef7fc54570cb5dbb67dfab985bd24",
+      "merge_commit": "53702e538d20cc97b93418e21446a72568e584a0",
+      "merged_at": "2026-12-29T01:33:51Z",
+      "merged_by": "app/ifuri-validator-agent",
+      "review_id": "PRR_kwDORxWgPs8AAAABhb2yRw",
+      "lease_phase": "released"
+    }
+  },
+  "unmeasured_metrics": {
+    "cold_load_ms": null,
+    "warm_ms": null,
+    "cost_micro_usd": null,
+    "real_models": "NOT_RUN"
+  }
+}
