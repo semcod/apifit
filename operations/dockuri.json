@@ -360,6 +360,150 @@
           }
         }
       }
+    },
+    {
+      "id": "evaluate_compat_gate",
+      "name": "evaluate_compat_gate",
+      "uri": "proc://semcod-apifit/evaluate-compat-gate/v1",
+      "desc": "Evaluate pinned producer and consumer contract bundles pre-merge and return a fail-closed regression matrix without granting authority.",
+      "effects": ["pure"],
+      "runtimeRef": "proto/apifit/compat_gate.py:evaluate_compat_gate",
+      "tags": ["apifit", "compat-gate", "premerge"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["producer", "consumer"],
+        "properties": {
+          "producer": {"type": "object"},
+          "consumer": {"type": "object"},
+          "require_envelope": {"type": "boolean"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "gate_decision",
+          "producer",
+          "consumer",
+          "findings",
+          "summary",
+          "matrix",
+          "auto_apply_allowed",
+          "grants_authority",
+          "advisory_only",
+          "report_digest"
+        ],
+        "properties": {
+          "schema": {
+            "const": "semcod.apifit.premerge-compat-gate/v1"
+          },
+          "gate_decision": {
+            "type": "string",
+            "enum": ["pass", "block", "hold_unknown"]
+          },
+          "producer": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["repository", "revision", "contract_count"],
+            "properties": {
+              "repository": {"type": ["string", "null"]},
+              "revision": {"type": ["string", "null"]},
+              "contract_count": {"type": "integer", "minimum": 0}
+            }
+          },
+          "consumer": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["repository", "revision", "contract_count"],
+            "properties": {
+              "repository": {"type": ["string", "null"]},
+              "revision": {"type": ["string", "null"]},
+              "contract_count": {"type": "integer", "minimum": 0}
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "summary": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "total",
+              "mapped",
+              "no_fit",
+              "unknown",
+              "review_required",
+              "mismatches_caught"
+            ],
+            "properties": {
+              "total": {"type": "integer", "minimum": 0},
+              "mapped": {"type": "integer", "minimum": 0},
+              "no_fit": {"type": "integer", "minimum": 0},
+              "unknown": {"type": "integer", "minimum": 0},
+              "review_required": {"type": "integer", "minimum": 0},
+              "mismatches_caught": {"type": "integer", "minimum": 0}
+            }
+          },
+          "matrix": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "contract_id",
+                "decision",
+                "reason",
+                "difference_count",
+                "unjustified_material_count",
+                "differences",
+                "auto_apply_allowed"
+              ],
+              "properties": {
+                "contract_id": {"type": "string"},
+                "decision": {
+                  "type": "string",
+                  "enum": ["mapped", "review_required", "unknown", "no_fit"]
+                },
+                "reason": {"type": ["string", "null"]},
+                "difference_count": {"type": "integer", "minimum": 0},
+                "unjustified_material_count": {"type": "integer", "minimum": 0},
+                "differences": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["aspect", "kind", "material", "justified", "justification"],
+                    "properties": {
+                      "aspect": {"type": "string"},
+                      "kind": {"type": "string"},
+                      "material": {"type": "boolean"},
+                      "justified": {"type": "boolean"},
+                      "justification": {"type": ["string", "null"]},
+                      "attributes": {
+                        "type": "array",
+                        "items": {"type": "string"}
+                      },
+                      "source": {},
+                      "target": {}
+                    }
+                  }
+                },
+                "auto_apply_allowed": {"const": false}
+              }
+            }
+          },
+          "auto_apply_allowed": {"const": false},
+          "grants_authority": {"const": false},
+          "advisory_only": {"const": true},
+          "report_digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
     }
   ]
 }

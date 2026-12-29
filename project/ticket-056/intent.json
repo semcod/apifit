@@ -1,0 +1,91 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-056",
+  "summary": "Register evaluate-compat-gate in DockURI manifest with closed outputSchema",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-056/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "operations/dockuri.json",
+    "proto/tests/test_dockuri_manifest.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "c5cec087849bcd47e03580ed928a5cd7e32b1985",
+    "targetBranch": "main",
+    "outcome": "Register proc://semcod-apifit/evaluate-compat-gate/v1 in operations/dockuri.json with a strictly closed Draft 2020-12 outputSchema and cover live pass/block/hold_unknown verdicts plus authority-escalation rejection in proto/tests/test_dockuri_manifest.py.",
+    "nonGoals": [
+      "Do not modify runtime behavior of proto/apifit/compat_gate.py.",
+      "Do not grant execution, review, merge, or acceptance authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add the 6th pure read-only DockURI operation evaluate_compat_gate pointing to proto/apifit/compat_gate.py:evaluate_compat_gate with closed nested outputSchema definitions.",
+      "components": [
+        {
+          "name": "apifit-dockuri-manifest",
+          "paths": [
+            "operations/dockuri.json",
+            "proto/tests/test_dockuri_manifest.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "dockuri-op: proc://semcod-apifit/evaluate-compat-gate/v1 (additive)"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto .venv/bin/python -m pytest -q -p no:cacheprovider proto/tests/test_dockuri_manifest.py proto/tests/test_compat_gate.py"
+        ],
+        "evidence": "6/6 operations pass manifest validation and evaluate_compat_gate outputSchema validates pass/block/hold_unknown while rejecting authority escalation and extra fields."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto .venv/bin/python -m pytest -q -p no:cacheprovider proto/tests"
+        ],
+        "evidence": "Full proto/tests suite passes."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 wellman check",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "0 errors in wellman check and GOV-PASS from governance-check.sh."
+      }
+    ]
+  }
+}
