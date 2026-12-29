@@ -89,6 +89,116 @@ class ApifitDockuriManifestTests(unittest.TestCase):
         result = fn()
         self.assertIsInstance(result, dict)
 
+    def _operation_by_id(self, op_id: str) -> dict:
+        manifest = _load_strict(MANIFEST_PATH)
+        for op in manifest["operations"]:
+            if op["id"] == op_id:
+                return op
+        self.fail(f"missing operation {op_id}")
+
+    def test_compare_contracts_output_schema_validates_live_decisions_and_rejects_authority_escalation(
+        self,
+    ) -> None:
+        if str(PROTO_DIR) not in sys.path:
+            sys.path.insert(0, str(PROTO_DIR))
+        from apifit.field_compare import compare_contracts
+        from jsonschema import Draft202012Validator
+
+        op = self._operation_by_id("compare_contracts")
+        validator = Draft202012Validator(op["outputSchema"])
+        self.assertIs(op["outputSchema"]["additionalProperties"], False)
+
+        base = {"fields": {"id": {"type": "string", "required": True}}}
+        mapped = compare_contracts(base, base)
+        self.assertEqual(mapped["decision"], "mapped")
+        self.assertEqual(list(validator.iter_errors(mapped)), [])
+
+        no_fit = compare_contracts(
+            {"version": "1.0", **base},
+            {"version": "2.0", **base},
+        )
+        self.assertEqual(no_fit["decision"], "no_fit")
+        self.assertEqual(list(validator.iter_errors(no_fit)), [])
+
+        review_required = compare_contracts(
+            {"version": "1.0", **base},
+            {"version": "2.0", **base},
+            justifications={"envelope:version": "documented compatible projection"},
+        )
+        self.assertEqual(review_required["decision"], "review_required")
+        self.assertEqual(list(validator.iter_errors(review_required)), [])
+
+        unknown = compare_contracts(
+            base,
+            {"fields": {"id": {"type": "mystery_type", "required": True}}},
+        )
+        self.assertEqual(unknown["decision"], "unknown")
+        self.assertEqual(list(validator.iter_errors(unknown)), [])
+
+        for forged in (
+            {**mapped, "auto_apply_allowed": True},
+            {**mapped, "decision": "auto_execute"},
+            {**mapped, "extra_field": "unexpected"},
+        ):
+            self.assertFalse(validator.is_valid(forged))
+
+    def test_completeness_output_schemas_validate_live_results_and_reject_authority_escalation(
+        self,
+    ) -> None:
+        if str(PROTO_DIR) not in sys.path:
+            sys.path.insert(0, str(PROTO_DIR))
+        from apifit.completeness import check_duplication_snapshot, check_snapshot_completeness
+        from jsonschema import Draft202012Validator
+
+        dup_op = self._operation_by_id("check_duplication_snapshot")
+        dup_validator = Draft202012Validator(dup_op["outputSchema"])
+        self.assertIs(dup_op["outputSchema"]["additionalProperties"], False)
+
+        for expected_status, payload in (
+            ("complete", {"files_scanned": 10, "status": "complete"}),
+            ("incomplete", {"files_scanned": 0, "status": "complete"}),
+            ("unknown", "not-a-dict"),
+        ):
+            res = check_duplication_snapshot(payload)
+            self.assertEqual(res["status"], expected_status)
+            self.assertEqual(list(dup_validator.iter_errors(res)), [])
+        self.assertFalse(
+            dup_validator.is_valid(
+                {**check_duplication_snapshot({"files_scanned": 1}), "extra": True}
+            )
+        )
+
+        snap_op = self._operation_by_id("check_snapshot_completeness")
+        snap_validator = Draft202012Validator(snap_op["outputSchema"])
+        self.assertIs(snap_op["outputSchema"]["additionalProperties"], False)
+
+        no_ev = check_snapshot_completeness()
+        self.assertEqual(no_ev["decision"], "unknown")
+        self.assertEqual(list(snap_validator.iter_errors(no_ev)), [])
+
+        incomplete = check_snapshot_completeness(
+            duplication={"files_scanned": 2, "requested_files": 5, "status": "partial"},
+            diagit={"incomplete": True, "status": "partial", "completed": 1, "total": 3},
+            file_counts={"a": 5, "b": 4},
+        )
+        self.assertEqual(incomplete["decision"], "incomplete")
+        self.assertEqual(list(snap_validator.iter_errors(incomplete)), [])
+
+        complete = check_snapshot_completeness(
+            duplication={"files_scanned": 5, "requested_files": 5, "status": "complete"},
+            diagit={"incomplete": False, "status": "complete", "completed": 3, "total": 3},
+            file_counts={"a": 5, "b": 5},
+        )
+        self.assertEqual(complete["decision"], "complete")
+        self.assertEqual(list(snap_validator.iter_errors(complete)), [])
+
+        for forged in (
+            {**complete, "grants_execution_authority": True},
+            {**complete, "auto_apply_allowed": True},
+            {**complete, "extra_field": "unexpected"},
+        ):
+            self.assertFalse(snap_validator.is_valid(forged))
+
 
 if __name__ == "__main__":
     unittest.main()
