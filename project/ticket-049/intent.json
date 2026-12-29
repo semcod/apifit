@@ -1,0 +1,89 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-049",
+  "summary": "Tighten DockURI outputSchema for compare_contracts and snapshot completeness checks",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-049/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "operations/dockuri.json",
+    "proto/tests/test_dockuri_manifest.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "abc29397442a143d8a50a5bb21d90173ed73f7d6",
+    "targetBranch": "main",
+    "outcome": "Replace generic object outputSchemas for compare_contracts, check_duplication_snapshot, and check_snapshot_completeness in operations/dockuri.json with closed JSON Schemas pinning auto_apply_allowed=false and grants_execution_authority=false.",
+    "nonGoals": [
+      "Changing runtime behavior, URIs, inputSchemas, effects, or granting execution authority.",
+      "Modifying any other DockURI operations or Atlas task records."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep existing pure runtime implementations untouched and close the three outputSchema definitions with additionalProperties: false and exact enums/consts matching live return dicts.",
+      "components": [
+        {
+          "name": "dockuri-manifest",
+          "paths": [
+            "operations/dockuri.json",
+            "proto/tests/test_dockuri_manifest.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert operations/dockuri.json and proto/tests/test_dockuri_manifest.py together."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=proto python -m unittest proto/tests/test_dockuri_manifest.py -v"
+        ],
+        "evidence": "All 3 outputSchemas are closed (additionalProperties: false) with exact required keys, enums, and false authority consts."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONPATH=proto python -m pytest -q -p no:wellmanifest_governance proto/tests"
+        ],
+        "evidence": "328 passed, 37 subtests passed; live results validate and forged authority escalations fail."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "./project/governance-check.sh",
+          "wellman check"
+        ],
+        "evidence": "Managed checks report zero errors."
+      }
+    ]
+  }
+}
