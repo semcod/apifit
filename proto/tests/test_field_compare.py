@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import copy
+import hashlib
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -391,6 +393,47 @@ class FieldCompareTests(unittest.TestCase):
 
         dst["fields"]["itemId"]["type"] = ["null", "string"]
         self.assertEqual(compare_contracts(src, dst)["decision"], "mapped")
+
+    def test_pr_33_criterion_evidence_is_strict_pinned_and_hold(self) -> None:
+        repo_root = PROTO_ROOT.parent
+        evidence_path = repo_root / "docs" / "evidence" / "PR-33.json"
+        raw = evidence_path.read_text(encoding="utf-8")
+        self.assertNotIn("/home/", raw)
+        self.assertNotIn("/Users/", raw)
+
+        def unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+            out: dict[str, object] = {}
+            for key, value in pairs:
+                if key in out:
+                    raise ValueError(f"duplicate JSON key: {key}")
+                out[key] = value
+            return out
+
+        doc = json.loads(raw, object_pairs_hook=unique_object)
+        self.assertEqual(doc["schema"], "wellmanifest.urg/criterion-evidence-record/v1alpha1")
+        self.assertEqual(doc["task_ref"], "semcod/apifit/ap-01")
+        self.assertEqual(doc["repository"], "semcod/apifit")
+        self.assertEqual(doc["pr_number"], 33)
+        self.assertEqual(doc["merge_commit"], "6b1fda6273a856ffced6f24e29b0ef83d99f6e57")
+        self.assertEqual(doc["review_id"], "PRR_kwDOWWCkic8AAAABhV0iSw")
+
+        for rel_path, expected_sha in doc["fixture_files"].items():
+            actual_sha = hashlib.sha256((repo_root / rel_path).read_bytes()).hexdigest()
+            self.assertEqual(actual_sha, expected_sha, rel_path)
+
+        records = doc["evidence_records"]
+        self.assertEqual(len(records), 2)
+        expected_ids = {
+            "semcod/apifit/ap-01#primary:1023a51591824c08",
+            "semcod/apifit/ap-01#r611-residual:e28392bdf9cf1a76",
+        }
+        self.assertEqual({rec["criterion_id"] for rec in records}, expected_ids)
+        for rec in records:
+            self.assertEqual(rec["criterion_version"], 1)
+            self.assertNotEqual(rec["actor"], rec["verifier_actor"])
+            self.assertIs(rec["authority"], False)
+            self.assertIs(rec["acceptance_granted"], False)
+            self.assertEqual(rec["production_gate"], "HOLD")
 
 
 if __name__ == "__main__":
