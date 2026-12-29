@@ -1,0 +1,98 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-054",
+  "summary": "harden errors/effects validation in field_compare and status allowlist + done>total check in completeness",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-054/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/field_compare.py",
+    "proto/apifit/completeness.py",
+    "proto/tests/test_field_compare.py",
+    "proto/tests/test_completeness.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "d26280732994ee703dac2c4bbbd528694dddae24",
+    "targetBranch": "main",
+    "outcome": "Validate errors (list of non-empty strings) and effects (dict, strict bool-vs-int comparison) in compare_contracts, and enforce COMPLETE_STATUSES allowlist plus done<=total consistency in check_duplication_snapshot and check_diagit_audit.",
+    "nonGoals": [
+      "Do not modify operations/dockuri.json or docs/evidence/PR-*.json.",
+      "Do not grant execution, review, merge, or acceptance authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 4,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add _error_list and _effects_dict plus strict _same_const effects equality in proto/apifit/field_compare.py, and COMPLETE_STATUSES allowlist plus done>total check in proto/apifit/completeness.py.",
+      "components": [
+        {
+          "name": "apifit-field-compare",
+          "paths": [
+            "proto/apifit/field_compare.py",
+            "proto/tests/test_field_compare.py"
+          ]
+        },
+        {
+          "name": "apifit-completeness",
+          "paths": [
+            "proto/apifit/completeness.py",
+            "proto/tests/test_completeness.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto .venv/bin/python -m pytest -q -p no:cacheprovider proto/tests/test_field_compare.py proto/tests/test_completeness.py"
+        ],
+        "evidence": "Malformed errors/effects raise invalid_contract, effects bool-vs-int drift yields no_fit, unrecognized/non-string status and done>total fail closed to unknown."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto .venv/bin/python -m pytest -q -p no:cacheprovider proto/tests"
+        ],
+        "evidence": "Full proto/tests suite passes."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 wellman check",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "0 errors in wellman check and GOV-PASS from governance-check.sh."
+      }
+    ]
+  }
+}

@@ -212,5 +212,55 @@ class TestCompleteness(unittest.TestCase):
         self.assertIs(agg_zero["grants_execution_authority"], False)
 
 
+    def test_unrecognized_or_non_str_status_and_done_gt_total_fail_closed(self) -> None:
+        import json
+
+        from jsonschema import Draft202012Validator
+
+        manifest = json.loads((PROTO_ROOT.parent / "operations" / "dockuri.json").read_text(encoding="utf-8"))
+        agg_schema = next(
+            op["outputSchema"] for op in manifest["operations"] if op["id"] == "check_snapshot_completeness"
+        )
+        agg_validator = Draft202012Validator(agg_schema)
+
+        for bad_status in ("aborted", 123, "   "):
+            with self.subTest(kind="duplication", bad_status=bad_status):
+                res = check_duplication_snapshot({"files_scanned": 5, "status": bad_status})
+                self.assertEqual(res["status"], "unknown")
+                self.assertIs(res["complete"], False)
+                self.assertIn("P01-SNAPSHOT-STATUS-UNKNOWN", {f["code"] for f in res["findings"]})
+                agg = check_snapshot_completeness(duplication={"files_scanned": 5, "status": bad_status})
+                agg_validator.validate(agg)
+                self.assertEqual(agg["decision"], "unknown")
+                self.assertIs(agg["complete"], False)
+
+            with self.subTest(kind="diagit", bad_status=bad_status):
+                res = check_diagit_audit({"incomplete": False, "completed": 5, "total": 5, "status": bad_status})
+                self.assertEqual(res["status"], "unknown")
+                self.assertIs(res["complete"], False)
+                self.assertIn("P01-DIAGIT-STATUS-UNKNOWN", {f["code"] for f in res["findings"]})
+                agg = check_snapshot_completeness(
+                    diagit={"incomplete": False, "completed": 5, "total": 5, "status": bad_status}
+                )
+                agg_validator.validate(agg)
+                self.assertEqual(agg["decision"], "unknown")
+                self.assertIs(agg["complete"], False)
+
+        dup_ok = check_duplication_snapshot({"files_scanned": 5, "status": "completed"})
+        self.assertEqual(dup_ok["status"], "complete")
+        self.assertIs(dup_ok["complete"], True)
+
+        gt = check_diagit_audit({"incomplete": False, "completed": 99, "total": 5, "status": "completed"})
+        self.assertEqual(gt["status"], "unknown")
+        self.assertIs(gt["complete"], False)
+        self.assertIn("P01-DIAGIT-COUNT-INVALID", {f["code"] for f in gt["findings"]})
+        agg_gt = check_snapshot_completeness(
+            diagit={"incomplete": False, "completed": 99, "total": 5, "status": "completed"}
+        )
+        agg_validator.validate(agg_gt)
+        self.assertEqual(agg_gt["decision"], "unknown")
+        self.assertIs(agg_gt["complete"], False)
+
+
 if __name__ == "__main__":
     unittest.main()

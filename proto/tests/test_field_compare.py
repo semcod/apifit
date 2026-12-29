@@ -618,5 +618,33 @@ class FieldCompareTests(unittest.TestCase):
                 self.assertIs(res["auto_apply_allowed"], False)
 
 
+    def test_errors_and_effects_strict_validation_and_bool_int_parity(self) -> None:
+        from jsonschema import Draft202012Validator
+
+        manifest = json.loads((PROTO_ROOT.parent / "operations" / "dockuri.json").read_text(encoding="utf-8"))
+        out_schema = next(op["outputSchema"] for op in manifest["operations"] if op["id"] == "compare_contracts")
+        validator = Draft202012Validator(out_schema)
+
+        base = {"fields": {"a": {"type": "string", "required": True}}}
+        for bad_spec in (
+            {**base, "errors": "E1"},
+            {**base, "errors": [1, "a"]},
+            {**base, "errors": [""]},
+            {**base, "effects": ["write"]},
+        ):
+            with self.subTest(bad_spec=bad_spec):
+                with self.assertRaisesRegex(ValueError, "invalid_contract"):
+                    compare_contracts(bad_spec, base)
+
+        eff_drift = compare_contracts(
+            {**base, "effects": {"write": True}},
+            {**base, "effects": {"write": 1}},
+        )
+        validator.validate(eff_drift)
+        self.assertEqual(eff_drift["decision"], "no_fit")
+        self.assertEqual(eff_drift["differences"][0]["kind"], "effect_mismatch")
+        self.assertIs(eff_drift["auto_apply_allowed"], False)
+
+
 if __name__ == "__main__":
     unittest.main()
