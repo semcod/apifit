@@ -437,12 +437,17 @@ class FieldCompareTests(unittest.TestCase):
             )
             self.assertEqual(hashlib.sha256(source).hexdigest(), expected_sha, ref)
 
-        # Separately preserve the working-file check from the evidence publication.
-        # This version first appeared on main in PR #41.
-        current = repo_root / "proto/apifit/field_compare.py"
+        # Separately preserve the PR #41 (ticket-040) blob check from evidence publication.
+        pr41_ref = "9c6d516a482c5b95d3ed2b1ac0ee97f1fc195ad5:proto/apifit/field_compare.py"
+        pr41_source = subprocess.check_output(
+            ["git", "--no-replace-objects", "cat-file", "blob", pr41_ref],
+            cwd=repo_root,
+            env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},
+        )
         self.assertEqual(
-            hashlib.sha256(current.read_bytes()).hexdigest(),
+            hashlib.sha256(pr41_source).hexdigest(),
             "d9fd81513b47d94e1b0ca14217c15c2d36c7aabed0bb1e41426db0d1d9c56e7c",
+            pr41_ref,
         )
 
         records = doc["evidence_records"]
@@ -465,6 +470,39 @@ class FieldCompareTests(unittest.TestCase):
             self.assertIs(rec["authority"], False)
             self.assertIs(rec["acceptance_granted"], False)
             self.assertEqual(rec["production_gate"], "HOLD")
+
+
+    def test_empty_contracts_fail_closed_to_unknown(self) -> None:
+        from jsonschema import Draft202012Validator
+
+        manifest = json.loads((PROTO_ROOT.parent / "operations" / "dockuri.json").read_text(encoding="utf-8"))
+        out_schema = next(op["outputSchema"] for op in manifest["operations"] if op["id"] == "compare_contracts")
+        validator = Draft202012Validator(out_schema)
+
+        empty_both = compare_contracts({}, {})
+        validator.validate(empty_both)
+        self.assertEqual(empty_both["decision"], "unknown")
+        self.assertEqual(empty_both["unjustified_material_count"], 1)
+        self.assertEqual(empty_both["differences"][0]["kind"], "contract_fields_empty")
+        self.assertIs(empty_both["auto_apply_allowed"], False)
+
+        empty_fields = compare_contracts({"fields": {}}, {"fields": {}})
+        validator.validate(empty_fields)
+        self.assertEqual(empty_fields["decision"], "unknown")
+        self.assertEqual(empty_fields["unjustified_material_count"], 1)
+        self.assertIs(empty_fields["auto_apply_allowed"], False)
+
+        justified = compare_contracts({}, {}, justifications={"contract:fields": "marker contract"})
+        validator.validate(justified)
+        self.assertEqual(justified["decision"], "review_required")
+        self.assertEqual(justified["unjustified_material_count"], 0)
+        self.assertIs(justified["auto_apply_allowed"], False)
+
+        conflict = compare_contracts({"version": "2.0.0"}, {"version": "1.0.0"})
+        validator.validate(conflict)
+        self.assertEqual(conflict["decision"], "no_fit")
+        self.assertEqual({d["kind"] for d in conflict["differences"]}, {"contract_fields_empty", "envelope_mismatch"})
+        self.assertIs(conflict["auto_apply_allowed"], False)
 
 
 if __name__ == "__main__":

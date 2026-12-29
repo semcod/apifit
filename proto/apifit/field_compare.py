@@ -11,7 +11,9 @@ ENVELOPE_FIELDS: tuple[str, ...] = ("version", "transport", "scope", "privacy", 
 _JSON_TYPES: frozenset[str] = frozenset(
     {"string", "integer", "number", "boolean", "object", "array", "null"}
 )
-_UNKNOWN_KINDS: frozenset[str] = frozenset({"envelope_unknown", "field_unknown_type"})
+_UNKNOWN_KINDS: frozenset[str] = frozenset(
+    {"envelope_unknown", "field_unknown_type", "contract_fields_empty"}
+)
 
 
 def _same_enum(left: Any, right: Any) -> bool:
@@ -112,6 +114,19 @@ def compare_contracts(
 
     mappings: list[dict[str, Any]] = []
     differences: list[dict[str, Any]] = []
+
+    if not all_keys:
+        aspect = "contract:fields"
+        justification = reasons.get(aspect)
+        differences.append(
+            {
+                "aspect": aspect,
+                "kind": "contract_fields_empty",
+                "material": True,
+                "justified": bool(justification.strip()) if isinstance(justification, str) else False,
+                "justification": justification,
+            }
+        )
 
     for key in all_keys:
         if key not in src_fields or key not in dst_fields:
