@@ -199,6 +199,124 @@ class ApifitDockuriManifestTests(unittest.TestCase):
         ):
             self.assertFalse(snap_validator.is_valid(forged))
 
+    def test_frontend_output_schemas_validate_live_results_and_reject_authority_escalation(
+        self,
+    ) -> None:
+        if str(PROTO_DIR) not in sys.path:
+            sys.path.insert(0, str(PROTO_DIR))
+        from apifit.frontend_contract import (
+            FRONTEND_CONTRACT_SCHEMA,
+            validate_frontend_manifest,
+            verify_frontend_fixture,
+        )
+        from jsonschema import Draft202012Validator
+
+        manifest_data = _load_strict(MANIFEST_PATH)
+        for op in manifest_data["operations"]:
+            out_schema = op.get("outputSchema")
+            self.assertIsInstance(out_schema, dict)
+            self.assertIs(out_schema.get("additionalProperties"), False)
+            self.assertTrue(out_schema.get("required"))
+            self.assertTrue(out_schema.get("properties"))
+            Draft202012Validator.check_schema(out_schema)
+
+        frontend_manifest = {
+            "schema": FRONTEND_CONTRACT_SCHEMA,
+            "app_id": "dockuri.demo",
+            "version": "0.1.0",
+            "runtime_ref": "urn:dockuri:runtime:demo:0.1.0",
+            "render_mode": "html",
+            "locales": ["en"],
+            "themes": ["dark"],
+            "execution_authority": False,
+            "acceptance_granted": False,
+            "adapters": [
+                {
+                    "adapter_id": "status_read",
+                    "protocol": "rest_openapi",
+                    "adapter_version": "1.0.0",
+                    "process_uri": "uriprocess://demo/status/read",
+                    "inputs_urn": "urn:urifront:demo:status-read:in:v1",
+                    "logic_urn": "urn:urifront:demo:status-read:logic:v1",
+                    "outputs_urn": "urn:urifront:demo:status-read:out:v1",
+                    "operation_kind": "read",
+                    "idempotency_key_required": False,
+                    "input_schema": {
+                        "type": "object",
+                        "required": ["org"],
+                        "properties": {"org": {"type": "string"}},
+                        "additionalProperties": False,
+                    },
+                    "output_schema": {
+                        "type": "object",
+                        "required": ["ok"],
+                        "properties": {"ok": {"type": "boolean"}},
+                        "additionalProperties": False,
+                    },
+                }
+            ],
+            "views": [
+                {
+                    "view_id": "status_view",
+                    "view_urn": "urn:urifront:demo:view:status:v1",
+                    "component_urn": "urn:urifront:demo:component:status:v1",
+                    "style_urn": "urn:urifront:demo:style:dark:v1",
+                    "states": ["loading", "ready", "empty", "error"],
+                    "allowed_adapters": ["status_read"],
+                    "organization_scoped": True,
+                    "cache_policy": "org_scoped_read_only",
+                }
+            ],
+        }
+
+        mf_op = self._operation_by_id("validate_frontend_manifest")
+        mf_validator = Draft202012Validator(mf_op["outputSchema"])
+        mf_res = validate_frontend_manifest(frontend_manifest)
+        self.assertIs(mf_res["valid"], True)
+        mf_json = json.loads(json.dumps(mf_res))
+        self.assertEqual(list(mf_validator.iter_errors(mf_json)), [])
+        for forged in (
+            {**mf_json, "execution_authority": True},
+            {**mf_json, "acceptance_granted": True},
+            {**mf_json, "production_gate": "PASS"},
+            {**mf_json, "extra_field": "unexpected"},
+        ):
+            self.assertFalse(mf_validator.is_valid(forged))
+
+        fx_op = self._operation_by_id("verify_frontend_fixture")
+        fx_validator = Draft202012Validator(fx_op["outputSchema"])
+        valid_fixture = {
+            "view_id": "status_view",
+            "adapter_id": "status_read",
+            "state": "ready",
+            "locale": "en",
+            "theme": "dark",
+            "actor_org_id": "org-1",
+            "resource_org_id": "org-1",
+            "input_payload": {"org": "org-1"},
+            "output_payload": {"ok": True},
+            "events": [],
+        }
+        verified = verify_frontend_fixture(frontend_manifest, valid_fixture)
+        self.assertEqual(verified["status"], "verified")
+        self.assertIs(verified["valid"], True)
+        self.assertEqual(list(fx_validator.iter_errors(verified)), [])
+
+        invalid_fixture = {**valid_fixture, "resource_org_id": "org-2"}
+        rejected = verify_frontend_fixture(frontend_manifest, invalid_fixture)
+        self.assertEqual(rejected["status"], "rejected")
+        self.assertIs(rejected["valid"], False)
+        self.assertEqual(list(fx_validator.iter_errors(rejected)), [])
+
+        for forged in (
+            {**verified, "execution_authority": True},
+            {**verified, "acceptance_granted": True},
+            {**verified, "production_gate": "PASS"},
+            {**verified, "status": "approved"},
+            {**verified, "extra_field": "unexpected"},
+        ):
+            self.assertFalse(fx_validator.is_valid(forged))
+
 
 if __name__ == "__main__":
     unittest.main()
