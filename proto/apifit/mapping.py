@@ -77,10 +77,108 @@ def _same_attr(left: dict[str, Any], right: dict[str, Any], attr: str) -> bool:
     return lv is rv or (type(lv) is type(rv) and lv == rv)
 
 
+def _matches_schema(node: dict[str, Any], value: Any) -> bool:
+    """Return True iff value satisfies a self-contained JSON Schema branch."""
+    from jsonschema import Draft202012Validator, FormatChecker
+    from jsonschema.exceptions import SchemaError
+
+    try:
+        Draft202012Validator.check_schema(node)
+        return Draft202012Validator(node, format_checker=FormatChecker()).is_valid(value)
+    except (SchemaError, ValueError, TypeError, ArithmeticError, RecursionError):
+        raise Incompatible("invalid_schema") from None
+
+
+def _json_type_name(value: Any) -> str:
+    if value is None:
+        return "null"
+    if type(value) is bool:
+        return "boolean"
+    if type(value) is int:
+        return "integer"
+    if type(value) in (float, Decimal):
+        return "number"
+    if isinstance(value, str):
+        return "string"
+    if isinstance(value, list):
+        return "array"
+    if isinstance(value, dict):
+        return "object"
+    return "unknown"
+
+
+def _json_type_compatible(node: dict[str, Any], value: Any) -> bool:
+    """Check exact JSON type compatibility when the schema branch declares 'type'."""
+    declared = node.get("type")
+    if declared is None:
+        return True
+    allowed = [declared] if isinstance(declared, str) else list(declared)
+    actual = _json_type_name(value)
+    if actual in allowed:
+        return True
+    return actual == "integer" and "number" in allowed
+
+
+def _validate_oneof_node(node: dict[str, Any], path: str) -> list[dict[str, Any]]:
+    """Require a non-empty list of dict branches with no competing structural siblings."""
+    require("properties" not in node and "items" not in node, "unsupported_shape", path)
+    branches = node.get("oneOf")
+    require(
+        isinstance(branches, list)
+        and bool(branches)
+        and all(isinstance(branch, dict) for branch in branches),
+        "unsupported_shape",
+        path,
+    )
+    return branches
+
+
+def _select_source_branch(value: Any, left: dict[str, Any], path: str) -> dict[str, Any]:
+    """Select the unique source oneOf branch satisfied by value."""
+    branches = _validate_oneof_node(left, path)
+    matches = [branch for branch in branches if _matches_schema(branch, value)]
+    require(matches, "unsupported_shape", path)
+    require(len(matches) == 1, "ambiguous_oneof", path)
+    return matches[0]
+
+
 def _convert(value, left, right, path, changes):
     require(isinstance(left, dict) and isinstance(right, dict), "unsupported_shape", path)
     for attr in ("x-apifit-unit", "unit", "x-unit", "format", "x-apifit-message"):
         require(_same_attr(left, right, attr), "incompatible_semantics", path)
+    if "oneOf" in left:
+        left_resolved = _select_source_branch(value, left, path)
+    else:
+        left_resolved = left
+    if "oneOf" in right:
+        right_branches = _validate_oneof_node(right, path)
+        typed_branches = [b for b in right_branches if _json_type_compatible(b, value)]
+        require(typed_branches, "incompatible_oneof", path)
+        valid_outcomes: list[tuple[Any, list[dict[str, str]]]] = []
+        errors: list[Incompatible] = []
+        for r_branch in typed_branches:
+            scratch_changes: list[dict[str, str]] = []
+            try:
+                candidate = _convert(value, left_resolved, r_branch, path, scratch_changes)
+            except Incompatible as exc:
+                errors.append(exc)
+                continue
+            if _matches_schema(r_branch, candidate):
+                valid_outcomes.append((candidate, scratch_changes))
+            else:
+                errors.append(Incompatible("incompatible_oneof", path))
+        if len(valid_outcomes) == 1:
+            changes.extend(valid_outcomes[0][1])
+            return valid_outcomes[0][0]
+        if len(valid_outcomes) > 1:
+            raise Incompatible("ambiguous_oneof", path)
+        if len(typed_branches) == 1 and len(errors) == 1:
+            raise errors[0]
+        if len(errors) == 1 or (errors and len({e.code for e in errors}) == 1):
+            raise errors[0]
+        raise Incompatible("incompatible_oneof", path)
+    if left_resolved is not left:
+        return _convert(value, left_resolved, right, path, changes)
     if isinstance(value, list):
         return [
             _convert(v, left.get("items", {}), right.get("items", {}), f"{path}/{i}", changes)
