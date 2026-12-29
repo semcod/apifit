@@ -1,0 +1,90 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-057",
+  "summary": "Support fail-closed oneOf traversal in apifit mapping",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-057/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/mapping.py",
+    "proto/tests/test_oneof_mapping.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "43e80dbd57d02ce16bc44a437031e7acc9073c0c",
+    "targetBranch": "main",
+    "outcome": "Add fail-closed JSON Schema oneOf traversal to proto/apifit/mapping.py with regression tests in proto/tests/test_oneof_mapping.py, unblocking advisory x-apifit-key alias translation for Autonomy F4 oneOf schemas (wellmanifest/autonomy#56).",
+    "nonGoals": [
+      "Do not map permissions, effects, evidence freshness, or acceptance.",
+      "Do not modify schemas or checkers in wellmanifest/autonomy or semcod/planfile.",
+      "Do not alter existing behavior when neither source nor target uses oneOf."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep all oneOf branch selection and ambiguity checks inside proto/apifit/mapping.py using existing Draft202012Validator and FormatChecker with zero new dependencies.",
+      "components": [
+        {
+          "name": "apifit-mapping",
+          "paths": [
+            "proto/apifit/mapping.py",
+            "proto/tests/test_oneof_mapping.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto .venv/bin/python -m pytest -q -p no:cacheprovider proto/tests/test_oneof_mapping.py"
+        ],
+        "evidence": "All oneOf traversal, rename trace, round-trip, and fail-closed rejection cases pass."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto .venv/bin/python -m pytest -q -p no:cacheprovider proto/tests"
+        ],
+        "evidence": "Full proto/tests suite passes with 0 failures and 0 skips in test_oneof_mapping.py."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "ruff check proto/apifit/mapping.py proto/tests/test_oneof_mapping.py",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "ruff clean, GOV-PASS, wellman check 0 errors, cotutorial repo-registry reports 6 operations."
+      }
+    ]
+  }
+}
