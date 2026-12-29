@@ -1,0 +1,90 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-050",
+  "summary": "tighten frontend manifest and fixture outputSchema in operations/dockuri.json",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-050/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "operations/dockuri.json",
+    "proto/tests/test_dockuri_manifest.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "346c67cb4a25d9d93e39575e2f84d5e9f0210f48",
+    "targetBranch": "main",
+    "outcome": "Tighten the remaining two bare outputSchema blocks (validate_frontend_manifest and verify_frontend_fixture) in operations/dockuri.json to achieve 5/5 strict Draft 2020-12 outputSchema coverage with live positive and authority-escalation negative tests.",
+    "nonGoals": [
+      "Do not modify proto/apifit/*.py runtime modules.",
+      "Do not modify docs/evidence/PR-*.json.",
+      "Do not grant execution, review, merge, or acceptance authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Complete closed Draft 2020-12 outputSchema contracts for validate_frontend_manifest and verify_frontend_fixture in operations/dockuri.json matching proto/apifit/frontend_contract.py verbatim.",
+      "components": [
+        {
+          "name": "apifit-dockuri-catalog",
+          "paths": [
+            "operations/dockuri.json",
+            "proto/tests/test_dockuri_manifest.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto .venv/bin/python -m pytest -q -p no:cacheprovider proto/tests/test_dockuri_manifest.py"
+        ],
+        "evidence": "All 5/5 operations in operations/dockuri.json declare closed non-bare Draft 2020-12 outputSchemas."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto .venv/bin/python -m pytest -q -p no:cacheprovider proto/tests"
+        ],
+        "evidence": "Full pytest suite passes including live frontend contract/fixture outputSchema validation."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 wellman check",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "0 errors in wellman check and GOV-PASS from governance-check.sh."
+      }
+    ]
+  }
+}
