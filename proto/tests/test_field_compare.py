@@ -505,5 +505,75 @@ class FieldCompareTests(unittest.TestCase):
         self.assertIs(conflict["auto_apply_allowed"], False)
 
 
+    def test_const_drift_and_authority_escalation_are_no_fit(self) -> None:
+        from jsonschema import Draft202012Validator
+
+        manifest = json.loads((PROTO_ROOT.parent / "operations" / "dockuri.json").read_text(encoding="utf-8"))
+        out_schema = next(op["outputSchema"] for op in manifest["operations"] if op["id"] == "compare_contracts")
+        validator = Draft202012Validator(out_schema)
+
+        base = {
+            "fields": {
+                "authority": {"type": "boolean", "required": True, "const": False},
+                "production_gate": {"type": "string", "required": True, "const": "HOLD"},
+            }
+        }
+        matched = compare_contracts(base, base)
+        validator.validate(matched)
+        self.assertEqual(matched["decision"], "mapped")
+        self.assertEqual(matched["differences"], [])
+        self.assertIs(matched["auto_apply_allowed"], False)
+
+        escalated = compare_contracts(
+            {
+                "fields": {
+                    "authority": {"type": "boolean", "required": True, "const": True},
+                    "production_gate": {"type": "string", "required": True, "const": "GO"},
+                }
+            },
+            base,
+        )
+        validator.validate(escalated)
+        self.assertEqual(escalated["decision"], "no_fit")
+        self.assertEqual(escalated["unjustified_material_count"], 2)
+        self.assertTrue(all("const" in d["attributes"] for d in escalated["differences"]))
+        self.assertIs(escalated["auto_apply_allowed"], False)
+
+        for left_c, right_c, val_type in ((False, 0, "boolean"), (True, 1, "boolean")):
+            with self.subTest(left_c=left_c, right_c=right_c):
+                res = compare_contracts(
+                    {"fields": {"flag": {"type": val_type, "required": True, "const": left_c}}},
+                    {"fields": {"flag": {"type": val_type, "required": True, "const": right_c}}},
+                )
+                validator.validate(res)
+                self.assertEqual(res["decision"], "no_fit")
+                self.assertIn("const", res["differences"][0]["attributes"])
+
+        removed = compare_contracts(
+            {"fields": {"production_gate": {"type": "string", "required": True, "const": "HOLD"}}},
+            {"fields": {"production_gate": {"type": "string", "required": True}}},
+        )
+        validator.validate(removed)
+        self.assertEqual(removed["decision"], "no_fit")
+        self.assertIn("const", removed["differences"][0]["attributes"])
+
+        added = compare_contracts(
+            {"fields": {"production_gate": {"type": "string", "required": True}}},
+            {"fields": {"production_gate": {"type": "string", "required": True, "const": "HOLD"}}},
+        )
+        validator.validate(added)
+        self.assertEqual(added["decision"], "no_fit")
+        self.assertIn("const", added["differences"][0]["attributes"])
+
+        justified = compare_contracts(
+            {"fields": {"production_gate": {"type": "string", "required": True, "const": "GO"}}},
+            {"fields": {"production_gate": {"type": "string", "required": True, "const": "HOLD"}}},
+            justifications={"field:production_gate": "reviewed gate transition"},
+        )
+        validator.validate(justified)
+        self.assertEqual(justified["decision"], "review_required")
+        self.assertIs(justified["auto_apply_allowed"], False)
+
+
 if __name__ == "__main__":
     unittest.main()

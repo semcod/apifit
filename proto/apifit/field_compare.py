@@ -29,6 +29,13 @@ def _same_enum(left: Any, right: Any) -> bool:
     return all(allowed.is_valid(value) for value in left)
 
 
+def _same_const(left: Any, right: Any) -> bool:
+    """Compare JSON Schema const values strictly (true differs from 1, nested-safe)."""
+    from jsonschema import Draft202012Validator
+
+    return Draft202012Validator({"const": right}).is_valid(left)
+
+
 def _clean_unit(value: Any) -> Any:
     """Trim string units and normalize blanks to None; preserve non-strings fail-closed."""
     if value is None:
@@ -186,6 +193,11 @@ def compare_contracts(
         if "enum" in src_meta or "enum" in dst_meta:
             if not _same_enum(src_meta.get("enum"), dst_meta.get("enum")):
                 mismatches.append("enum")
+        if "const" in src_meta or "const" in dst_meta:
+            if ("const" in src_meta) != ("const" in dst_meta) or not _same_const(
+                src_meta.get("const"), dst_meta.get("const")
+            ):
+                mismatches.append("const")
         for attr in ("price_impact", "effect_impact"):
             src_ok, src_val = _flag_value(src_meta, attr)
             dst_ok, dst_val = _flag_value(dst_meta, attr)

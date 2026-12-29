@@ -134,5 +134,42 @@ class TestCompleteness(unittest.TestCase):
         self.assertIs(clean["grants_execution_authority"], False)
 
 
+    def test_malformed_incomplete_and_requested_files_fail_closed_to_unknown(self) -> None:
+        import json
+
+        from jsonschema import Draft202012Validator
+
+        manifest = json.loads((PROTO_ROOT.parent / "operations" / "dockuri.json").read_text(encoding="utf-8"))
+        dup_schema = next(
+            op["outputSchema"] for op in manifest["operations"] if op["id"] == "check_duplication_snapshot"
+        )
+        agg_schema = next(
+            op["outputSchema"] for op in manifest["operations"] if op["id"] == "check_snapshot_completeness"
+        )
+        dup_validator = Draft202012Validator(dup_schema)
+        agg_validator = Draft202012Validator(agg_schema)
+
+        bad_inc = check_duplication_snapshot({"files_scanned": 5, "incomplete": "true"})
+        dup_validator.validate(bad_inc)
+        self.assertEqual(bad_inc["status"], "unknown")
+        self.assertIs(bad_inc["complete"], False)
+        self.assertIn("P01-SNAPSHOT-INCOMPLETE-FLAG-INVALID", {f["code"] for f in bad_inc["findings"]})
+
+        for bad_req in ("10", -1, True):
+            with self.subTest(bad_req=bad_req):
+                res = check_duplication_snapshot({"files_scanned": 5, "requested_files": bad_req})
+                dup_validator.validate(res)
+                self.assertEqual(res["status"], "unknown")
+                self.assertIs(res["complete"], False)
+                self.assertIn("P01-REQUESTED-FILES-INVALID", {f["code"] for f in res["findings"]})
+
+        agg = check_snapshot_completeness(duplication={"files_scanned": 5, "incomplete": "true"})
+        agg_validator.validate(agg)
+        self.assertEqual(agg["decision"], "unknown")
+        self.assertIs(agg["complete"], False)
+        self.assertIs(agg["auto_apply_allowed"], False)
+        self.assertIs(agg["grants_execution_authority"], False)
+
+
 if __name__ == "__main__":
     unittest.main()

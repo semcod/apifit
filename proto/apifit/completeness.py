@@ -68,7 +68,16 @@ def check_duplication_snapshot(snapshot: Any) -> dict[str, Any]:
             }
         )
 
-    requested_files = _strict_int(snapshot.get("requested_files"))
+    raw_requested = snapshot.get("requested_files")
+    requested_files = _strict_int(raw_requested)
+    if raw_requested is not None and (requested_files is None or requested_files < 0):
+        findings.append(
+            {
+                "code": "P01-REQUESTED-FILES-INVALID",
+                "severity": "unknown",
+                "message": "requested_files must be a non-negative integer",
+            }
+        )
     if (
         requested_files is not None
         and requested_files > 0
@@ -83,6 +92,14 @@ def check_duplication_snapshot(snapshot: Any) -> dict[str, Any]:
             }
         )
 
+    if "incomplete" in snapshot and type(snapshot.get("incomplete")) is not bool:
+        findings.append(
+            {
+                "code": "P01-SNAPSHOT-INCOMPLETE-FLAG-INVALID",
+                "severity": "unknown",
+                "message": "snapshot incomplete flag must be a boolean",
+            }
+        )
     raw_status = snapshot.get("status")
     norm_status = str(raw_status).strip().lower() if raw_status is not None else ""
     if snapshot.get("incomplete") is True or norm_status in INCOMPLETE_STATUSES:
