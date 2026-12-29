@@ -1,6 +1,8 @@
 """Tests for declarative dual-transport adapter parity and safety gates (AP-02)."""
 from __future__ import annotations
 
+import hashlib
+import json
 import sys
 import unittest
 from unittest.mock import patch
@@ -174,6 +176,47 @@ class DeclarativeAdapterTests(unittest.TestCase):
                 result = self._event(meta, meta, good)
                 self._blocked(result, "invalid_fixture")
                 self.assertEqual(result["reason"], "unsupported_format")
+
+    def test_pr_25_criterion_evidence_is_strict_pinned_and_hold(self) -> None:
+        repo_root = PROTO_ROOT.parent
+        evidence_path = repo_root / "docs" / "evidence" / "PR-25.json"
+        raw = evidence_path.read_text(encoding="utf-8")
+        self.assertNotIn("/home/", raw)
+        self.assertNotIn("/Users/", raw)
+
+        def unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+            out: dict[str, object] = {}
+            for key, value in pairs:
+                if key in out:
+                    raise ValueError(f"duplicate JSON key: {key}")
+                out[key] = value
+            return out
+
+        doc = json.loads(raw, object_pairs_hook=unique_object)
+        self.assertEqual(doc["schema"], "wellmanifest.urg/criterion-evidence-record/v1alpha1")
+        self.assertEqual(doc["task_ref"], "semcod/apifit/ap-02")
+        self.assertEqual(doc["repository"], "semcod/apifit")
+        self.assertEqual(doc["pr_number"], 25)
+        self.assertEqual(doc["merge_commit"], "8b6cf723e29714f8ed310ac05a83f071bb0c2c6b")
+        self.assertEqual(doc["review_id"], "PRR_kwDOWWCkic8AAAABhIBqLQ")
+
+        for rel_path, expected_sha in doc["fixture_files"].items():
+            actual_sha = hashlib.sha256((repo_root / rel_path).read_bytes()).hexdigest()
+            self.assertEqual(actual_sha, expected_sha, rel_path)
+
+        records = doc["evidence_records"]
+        self.assertEqual(len(records), 2)
+        expected_ids = {
+            "semcod/apifit/ap-02#primary:66c31ca9ba5a191c",
+            "semcod/apifit/ap-02#r611-residual:9679bc5b199a161f",
+        }
+        self.assertEqual({rec["criterion_id"] for rec in records}, expected_ids)
+        for rec in records:
+            self.assertEqual(rec["criterion_version"], 1)
+            self.assertNotEqual(rec["actor"], rec["verifier_actor"])
+            self.assertIs(rec["authority"], False)
+            self.assertIs(rec["acceptance_granted"], False)
+            self.assertEqual(rec["production_gate"], "HOLD")
 
 
 if __name__ == "__main__":

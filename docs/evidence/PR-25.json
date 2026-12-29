@@ -1,0 +1,43 @@
+{
+  "schema": "wellmanifest.urg/criterion-evidence-record/v1alpha1",
+  "task_ref": "semcod/apifit/ap-02",
+  "repository": "semcod/apifit",
+  "pr_number": 25,
+  "pr_url": "https://github.com/semcod/apifit/pull/25",
+  "head_sha": "384b84841bf8ef10e0c1e419b1a28f0a6b67306a",
+  "merge_commit": "8b6cf723e29714f8ed310ac05a83f071bb0c2c6b",
+  "review_id": "PRR_kwDOWWCkic8AAAABhIBqLQ",
+  "fixture_files": {
+    "proto/apifit/declarative_adapter.py": "4603c655a52cf0b1e64a0b2e270793231fb50a31c0e144d800c2a5ba46cf2490"
+  },
+  "evidence_records": [
+    {
+      "criterion_id": "semcod/apifit/ap-02#primary:66c31ca9ba5a191c",
+      "criterion_version": 1,
+      "criterion_sha256": "66c31ca9ba5a191cbda8ffd2649f8f005eb2781dbd662ebee871d996fdaa2eba",
+      "inventory": "development/walidacja/r618/criterion-inventory.json",
+      "source": "github.com/semcod/apifit/pull/25@8b6cf723e29714f8ed310ac05a83f071bb0c2c6b",
+      "observed_at": "2026-12-26T23:38:44Z",
+      "actor": "tom-sapletta-com",
+      "verifier_actor": "app/ifuri-validator-agent",
+      "verification_command": "PYTHONPATH=proto python3 -m unittest discover -s proto/tests -p 'test_declarative_adapter.py' -v",
+      "authority": false,
+      "acceptance_granted": false,
+      "production_gate": "HOLD"
+    },
+    {
+      "criterion_id": "semcod/apifit/ap-02#r611-residual:9679bc5b199a161f",
+      "criterion_version": 1,
+      "criterion_sha256": "9679bc5b199a161f799227717b00b4f414ff31213b19e29cb9ff5d3969a3d49e",
+      "inventory": "development/walidacja/r618/criterion-inventory.json",
+      "source": "github.com/semcod/apifit/pull/25@8b6cf723e29714f8ed310ac05a83f071bb0c2c6b",
+      "observed_at": "2026-12-26T23:38:44Z",
+      "actor": "tom-sapletta-com",
+      "verifier_actor": "app/ifuri-validator-agent",
+      "verification_command": "PYTHONPATH=proto python3 -m unittest discover -s proto/tests -p 'test_declarative_adapter.py' -v",
+      "authority": false,
+      "acceptance_granted": false,
+      "production_gate": "HOLD"
+    }
+  ]
+}
