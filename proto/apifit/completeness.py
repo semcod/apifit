@@ -166,12 +166,45 @@ def check_diagit_audit(audit: Any) -> dict[str, Any]:
             }
         )
 
-    done = _strict_int(audit.get("completed"))
-    if done is None:
-        done = _strict_int(audit.get("processed"))
-    if done is None:
-        done = _strict_int(audit.get("scanned"))
-    total = _strict_int(audit.get("total"))
+    done: int | None = None
+    for count_key in ("completed", "processed", "scanned"):
+        if count_key in audit and audit[count_key] is not None:
+            parsed_done = _strict_int(audit[count_key])
+            if parsed_done is None or parsed_done < 0:
+                findings.append(
+                    {
+                        "code": "P01-DIAGIT-COUNT-INVALID",
+                        "severity": "unknown",
+                        "message": "diagit processed count must be a non-negative integer",
+                    }
+                )
+            else:
+                done = parsed_done
+            break
+
+    total: int | None = None
+    if "total" in audit and audit["total"] is not None:
+        parsed_total = _strict_int(audit["total"])
+        if parsed_total is None or parsed_total < 0:
+            findings.append(
+                {
+                    "code": "P01-DIAGIT-COUNT-INVALID",
+                    "severity": "unknown",
+                    "message": "diagit total must be a non-negative integer",
+                }
+            )
+        elif parsed_total == 0:
+            total = 0
+            findings.append(
+                {
+                    "code": "P01-DIAGIT-ZERO-TOTAL",
+                    "severity": "incomplete",
+                    "message": "diagit total is 0; audit cannot be treated as complete",
+                }
+            )
+        else:
+            total = parsed_total
+
     if done is not None and total is not None and total > 0 and done < total:
         findings.append(
             {

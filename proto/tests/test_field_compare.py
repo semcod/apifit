@@ -575,5 +575,48 @@ class FieldCompareTests(unittest.TestCase):
         self.assertIs(justified["auto_apply_allowed"], False)
 
 
+    def test_one_sided_field_unknown_type_and_non_bool_flags_fail_closed(self) -> None:
+        from jsonschema import Draft202012Validator
+
+        manifest = json.loads((PROTO_ROOT.parent / "operations" / "dockuri.json").read_text(encoding="utf-8"))
+        out_schema = next(op["outputSchema"] for op in manifest["operations"] if op["id"] == "compare_contracts")
+        validator = Draft202012Validator(out_schema)
+
+        base = {"fields": {"a": {"type": "string", "required": True}}}
+        for extra in ({"type": "not_a_type", "required": False}, {"required": False}):
+            with self.subTest(side="source_only", extra=extra):
+                res = compare_contracts({"fields": {"a": {"type": "string", "required": True}, "b": extra}}, base)
+                validator.validate(res)
+                self.assertEqual(res["decision"], "unknown")
+                self.assertIn("field_unknown_type", {d["kind"] for d in res["differences"]})
+                self.assertIs(res["auto_apply_allowed"], False)
+            with self.subTest(side="target_only", extra=extra):
+                res = compare_contracts(base, {"fields": {"a": {"type": "string", "required": True}, "b": extra}})
+                validator.validate(res)
+                self.assertEqual(res["decision"], "unknown")
+                self.assertIn("field_unknown_type", {d["kind"] for d in res["differences"]})
+                self.assertIs(res["auto_apply_allowed"], False)
+
+        valid_opt = compare_contracts(
+            {"fields": {"a": {"type": "string", "required": True}, "b": {"type": "string", "required": False}}},
+            base,
+        )
+        validator.validate(valid_opt)
+        self.assertEqual(valid_opt["decision"], "mapped")
+        self.assertIs(valid_opt["auto_apply_allowed"], False)
+
+        for flag_name, bad_val in (("required", 0), ("price_impact", "false")):
+            with self.subTest(flag_name=flag_name, bad_val=bad_val):
+                extra_meta = {"type": "string", flag_name: bad_val}
+                res = compare_contracts(
+                    {"fields": {"a": {"type": "string", "required": True}, "b": extra_meta}},
+                    base,
+                )
+                validator.validate(res)
+                self.assertEqual(res["decision"], "no_fit")
+                self.assertIs(res["differences"][0]["material"], True)
+                self.assertIs(res["auto_apply_allowed"], False)
+
+
 if __name__ == "__main__":
     unittest.main()

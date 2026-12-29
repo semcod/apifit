@@ -1,0 +1,99 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-053",
+  "summary": "fail closed on malformed/negative/zero diagit counts and invalid one-sided field types or flags",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-053/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/completeness.py",
+    "proto/apifit/field_compare.py",
+    "proto/tests/test_completeness.py",
+    "proto/tests/test_field_compare.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "676aca9c2ca079d3bb863419d3081d53bd864746",
+    "targetBranch": "main",
+    "outcome": "Fail closed in check_diagit_audit when completed/processed/scanned/total counts are non-integer, negative, bool, or total==0, and fail closed in compare_contracts when one-sided fields declare unknown/missing types or non-boolean required/price_impact/effect_impact flags.",
+    "nonGoals": [
+      "Do not modify operations/dockuri.json or docs/evidence/PR-*.json.",
+      "Do not alter valid optional one-sided field mapping or clean Diagit audit behavior.",
+      "Do not grant execution, review, merge, or acceptance authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 4,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Validate Diagit processed and total counts strictly in proto/apifit/completeness.py and validate one-sided field type and boolean impact flags in proto/apifit/field_compare.py without changing public APIs or schemas.",
+      "components": [
+        {
+          "name": "apifit-completeness",
+          "paths": [
+            "proto/apifit/completeness.py",
+            "proto/tests/test_completeness.py"
+          ]
+        },
+        {
+          "name": "apifit-field-compare",
+          "paths": [
+            "proto/apifit/field_compare.py",
+            "proto/tests/test_field_compare.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto .venv/bin/python -m pytest -q -p no:cacheprovider proto/tests/test_completeness.py proto/tests/test_field_compare.py"
+        ],
+        "evidence": "Malformed/negative/bool Diagit counts return unknown, zero total returns incomplete, and one-sided unknown types/non-bool flags fail closed while valid optional fields still map."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto .venv/bin/python -m pytest -q -p no:cacheprovider proto/tests"
+        ],
+        "evidence": "Full proto/tests suite passes."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 wellman check",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "0 errors in wellman check and GOV-PASS from governance-check.sh."
+      }
+    ]
+  }
+}

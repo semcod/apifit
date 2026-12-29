@@ -141,7 +141,11 @@ def compare_contracts(
             assert present is not None
             name, meta = present
             side = "source_only" if key in src_fields else "target_only"
-            material = bool(meta.get("required") or meta.get("price_impact") or meta.get("effect_impact"))
+            material = False
+            for attr in ("required", "price_impact", "effect_impact"):
+                flag_ok, flag_val = _flag_value(meta, attr)
+                if not flag_ok or flag_val is True:
+                    material = True
             differences.append(
                 {
                     "aspect": f"field:{name}",
@@ -151,6 +155,20 @@ def compare_contracts(
                     "justification": reasons.get(f"field:{name}"),
                 }
             )
+            type_ok, _ = _normalize_type(meta.get("type"))
+            if not type_ok:
+                differences.append(
+                    {
+                        "aspect": f"field:{name}",
+                        "kind": "field_unknown_type",
+                        "attributes": ["type"],
+                        "source": {"type": meta.get("type")} if side == "source_only" else None,
+                        "target": {"type": meta.get("type")} if side == "target_only" else None,
+                        "material": True,
+                        "justified": bool(reasons.get(f"field:{name}", "").strip()),
+                        "justification": reasons.get(f"field:{name}"),
+                    }
+                )
             continue
 
         src_name, src_meta = src_fields[key]
