@@ -1,5 +1,6 @@
 """Lossless value mapping with validation on both sides."""
 
+import copy
 import math
 import re
 from decimal import Decimal
@@ -189,8 +190,52 @@ def _convert(value, left, right, path, changes):
     return _object(value, left, right, path, changes)
 
 
+_ANNOTATION_KEYS = frozenset({"title", "description", "$comment", "examples"})
+_DISALLOWED_OPAQUE_KEYS = frozenset(
+    {
+        "properties",
+        "patternProperties",
+        "required",
+        "allOf",
+        "anyOf",
+        "oneOf",
+        "not",
+        "if",
+        "then",
+        "else",
+        "dependentSchemas",
+        "dependentRequired",
+        "dependencies",
+        "unevaluatedProperties",
+    }
+)
+
+
+def _schema_constraints(node: dict[str, Any]) -> dict[str, Any]:
+    """Return all non-annotation JSON Schema keywords for strict equality checks."""
+    return {k: v for k, v in node.items() if k not in _ANNOTATION_KEYS}
+
+
+def _is_identical_opaque_object(left: dict[str, Any], right: dict[str, Any]) -> bool:
+    """True iff both schemas declare an identical property-less open object contract."""
+    if any(k in left or k in right for k in _DISALLOWED_OPAQUE_KEYS):
+        return False
+    left_type, right_type = left.get("type"), right.get("type")
+    if left_type is None or not strict_json_equal(left_type, right_type):
+        return False
+    allowed = [left_type] if isinstance(left_type, str) else list(left_type)
+    if "object" not in allowed:
+        return False
+    if left.get("additionalProperties") is False or right.get("additionalProperties") is False:
+        return False
+    return strict_json_equal(_schema_constraints(left), _schema_constraints(right))
+
+
 def _object(value, left, right, path, changes):
     """Every supplied property must have a unique destination."""
+    if _is_identical_opaque_object(left, right):
+        _json_norm(value)
+        return copy.deepcopy(value)
     source, target = left.get("properties", {}), right.get("properties", {})
     output = {}
     for key, item in value.items():
