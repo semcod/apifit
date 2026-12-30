@@ -1,0 +1,90 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-060",
+  "summary": "Support fail-closed oneOf shape comparison in field_compare and compat-gate",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-060/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/field_compare.py",
+    "proto/tests/test_oneof_field_compare.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "c47611cc8c69f7bd54f480e95b51758c5ec83327",
+    "targetBranch": "main",
+    "outcome": "Add conservative, fail-closed JSON Schema oneOf shape comparison to proto/apifit/field_compare.py so compare_contracts and evaluate_compat_gate accurately map identical oneOf fields (such as Autonomy goal/scope), block divergent oneOf branches, and hold malformed/ref/ambiguous oneOf declarations as field_unknown_type.",
+    "nonGoals": [
+      "Do not modify consent materiality, authorization rules, or normative checks.",
+      "Do not modify docs/** or stale ticket-058 evidence.",
+      "Do not alter existing _normalize_type behavior."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep bounded recursive, annotation-insensitive, type-tagged oneOf canonicalization inside proto/apifit/field_compare.py reusing _json_norm and Incompatible from .mapping with zero new dependencies.",
+      "components": [
+        {
+          "name": "apifit-field-compare",
+          "paths": [
+            "proto/apifit/field_compare.py",
+            "proto/tests/test_oneof_field_compare.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto .venv/bin/python -m pytest -q -p no:cacheprovider proto/tests/test_oneof_field_compare.py"
+        ],
+        "evidence": "All oneOf pass, block, type-vs-oneOf, one-sided, and malformed fail-closed tests pass."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto .venv/bin/python -m pytest -q -p no:cacheprovider proto/tests"
+        ],
+        "evidence": "Full proto/tests suite passes with 0 failures and 0 skips."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "ruff check proto/apifit/field_compare.py proto/tests/test_oneof_field_compare.py",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "ruff clean, GOV-PASS, wellman check 0 errors, live Autonomy goal/scope compat-gate piped to wellmanifest/report yields PASS/BLOCK/HOLD."
+      }
+    ]
+  }
+}

@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import copy
+import json
+from decimal import Decimal
 from typing import Any
 
-from .mapping import require, token
+from .mapping import Incompatible, _json_norm, require, token
 
 SCHEMA = "semcod.apifit.contract-comparison/v1"
 ENVELOPE_FIELDS: tuple[str, ...] = ("version", "transport", "scope", "privacy", "source")
@@ -14,6 +16,9 @@ _JSON_TYPES: frozenset[str] = frozenset(
 _UNKNOWN_KINDS: frozenset[str] = frozenset(
     {"envelope_unknown", "field_unknown_type", "contract_fields_empty"}
 )
+_FORBIDDEN_REF_KEYS: frozenset[str] = frozenset({"$ref", "$dynamicRef", "$recursiveRef"})
+_ANNOTATION_KEYS: frozenset[str] = frozenset({"title", "description", "$comment", "examples"})
+_MAX_ONEOF_DEPTH = 4
 
 
 def _same_enum(left: Any, right: Any) -> bool:
@@ -78,6 +83,105 @@ def _normalize_type(raw: Any) -> tuple[bool, Any]:
     ):
         return (True, tuple(sorted(raw)))
     return (False, raw)
+
+
+def _has_forbidden_ref(node: Any) -> bool:
+    """Return True if any nested dict contains a JSON Schema reference keyword."""
+    if isinstance(node, dict):
+        if any(key in _FORBIDDEN_REF_KEYS for key in node):
+            return True
+        return any(_has_forbidden_ref(val) for val in node.values())
+    if isinstance(node, list):
+        return any(_has_forbidden_ref(item) for item in node)
+    return False
+
+
+def _strip_annotations(node: Any) -> Any:
+    """Recursively drop non-semantic annotation keys from dicts and lists."""
+    if isinstance(node, dict):
+        return {k: _strip_annotations(v) for k, v in node.items() if k not in _ANNOTATION_KEYS}
+    if isinstance(node, list):
+        return [_strip_annotations(item) for item in node]
+    return node
+
+
+def _tagged_json(norm: Any) -> Any:
+    """Convert _json_norm output to a JSON-serializable, type-tagged structure."""
+    tag, payload = norm
+    if tag is type(None):
+        return ["null"]
+    if tag is bool:
+        return ["bool", payload]
+    if tag is str:
+        return ["str", payload]
+    if tag == "number":
+        dec = Decimal(0) if payload == 0 else payload.normalize()
+        return ["num", str(dec)]
+    if tag == "array":
+        return ["arr", [_tagged_json(item) for item in payload]]
+    if tag == "object":
+        return ["obj", [[k, _tagged_json(payload[k])] for k in sorted(payload)]]
+    raise Incompatible("invalid_json", "value")
+
+
+def _canonical_branch(branch: Any, *, depth: int = 0) -> tuple[bool, str | None]:
+    """Validate and canonicalize one self-contained oneOf branch fail-closed."""
+    if depth > _MAX_ONEOF_DEPTH or not isinstance(branch, dict) or not branch:
+        return (False, None)
+    if _has_forbidden_ref(branch):
+        return (False, None)
+    nested_canon: tuple[str, ...] | None = None
+    if "oneOf" in branch:
+        if "type" in branch:
+            return (False, None)
+        ok, nested_canon = _normalize_oneof(branch["oneOf"], depth=depth + 1)
+        if not ok or nested_canon is None:
+            return (False, None)
+    else:
+        type_ok, _ = _normalize_type(branch.get("type"))
+        if not type_ok:
+            return (False, None)
+    cleaned = _strip_annotations(branch)
+    try:
+        norm = _json_norm(cleaned)
+    except Incompatible:
+        return (False, None)
+    tagged = _tagged_json(norm)
+    if isinstance(cleaned.get("type"), list):
+        for entry in tagged[1]:
+            if entry[0] == "type":
+                entry[1] = ["arr", sorted(entry[1][1], key=lambda item: item[1])]
+    if nested_canon is not None:
+        for entry in tagged[1]:
+            if entry[0] == "oneOf":
+                entry[1] = ["arr", [["str", item] for item in nested_canon]]
+    return (True, json.dumps(tagged, sort_keys=True, separators=(",", ":")))
+
+
+def _normalize_oneof(raw: Any, *, depth: int = 0) -> tuple[bool, tuple[str, ...] | None]:
+    """Normalize a non-empty list of unique, valid, self-contained oneOf branches."""
+    if depth > _MAX_ONEOF_DEPTH or not isinstance(raw, list) or not raw:
+        return (False, None)
+    canon: list[str] = []
+    for branch in raw:
+        ok, branch_key = _canonical_branch(branch, depth=depth)
+        if not ok or branch_key is None:
+            return (False, None)
+        canon.append(branch_key)
+    if len(set(canon)) != len(canon):
+        return (False, None)
+    return (True, tuple(sorted(canon)))
+
+
+def _normalize_field_shape(meta: dict[str, Any]) -> tuple[bool, Any]:
+    """Normalize a field's type or oneOf declaration strictly fail-closed."""
+    if "oneOf" in meta:
+        if "type" in meta:
+            return (False, None)
+        ok, branches = _normalize_oneof(meta["oneOf"])
+        return (True, ("oneOf", branches)) if ok else (False, None)
+    ok, norm = _normalize_type(meta.get("type"))
+    return (ok, ("type", norm)) if ok else (False, norm)
 
 
 def _flag_value(meta: dict[str, Any], attr: str) -> tuple[bool, Any]:
@@ -171,15 +275,18 @@ def compare_contracts(
                     "justification": reasons.get(f"field:{name}"),
                 }
             )
-            type_ok, _ = _normalize_type(meta.get("type"))
-            if not type_ok:
+            shape_ok, _ = _normalize_field_shape(meta)
+            if not shape_ok:
+                has_only_oneof = "oneOf" in meta and "type" not in meta
+                attr_name = "oneOf" if "oneOf" in meta else "type"
+                payload = {"oneOf": meta.get("oneOf")} if has_only_oneof else {"type": meta.get("type")}
                 differences.append(
                     {
                         "aspect": f"field:{name}",
                         "kind": "field_unknown_type",
-                        "attributes": ["type"],
-                        "source": {"type": meta.get("type")} if side == "source_only" else None,
-                        "target": {"type": meta.get("type")} if side == "target_only" else None,
+                        "attributes": [attr_name],
+                        "source": payload if side == "source_only" else None,
+                        "target": payload if side == "target_only" else None,
                         "material": True,
                         "justified": bool(reasons.get(f"field:{name}", "").strip()),
                         "justification": reasons.get(f"field:{name}"),
@@ -191,23 +298,41 @@ def compare_contracts(
         dst_name, dst_meta = dst_fields[key]
         aspect = f"field:{src_name}"
         mismatches: list[str] = []
-        src_type_ok, src_type_norm = _normalize_type(src_meta.get("type"))
-        dst_type_ok, dst_type_norm = _normalize_type(dst_meta.get("type"))
-        if not src_type_ok or not dst_type_ok:
+        src_shape_ok, src_shape_norm = _normalize_field_shape(src_meta)
+        dst_shape_ok, dst_shape_norm = _normalize_field_shape(dst_meta)
+        if not src_shape_ok or not dst_shape_ok:
+            either_oneof = "oneOf" in src_meta or "oneOf" in dst_meta
+            neither_type = "type" not in src_meta and "type" not in dst_meta
+            attrs = ["oneOf"] if either_oneof and neither_type else ["type"]
+            src_payload = (
+                {"oneOf": src_meta.get("oneOf")}
+                if "oneOf" in src_meta and "type" not in src_meta
+                else {"type": src_meta.get("type")}
+            )
+            dst_payload = (
+                {"oneOf": dst_meta.get("oneOf")}
+                if "oneOf" in dst_meta and "type" not in dst_meta
+                else {"type": dst_meta.get("type")}
+            )
             differences.append(
                 {
                     "aspect": aspect,
                     "kind": "field_unknown_type",
-                    "attributes": ["type"],
-                    "source": {"type": src_meta.get("type")},
-                    "target": {"type": dst_meta.get("type")},
+                    "attributes": attrs,
+                    "source": src_payload,
+                    "target": dst_payload,
                     "material": True,
                     "justified": bool(reasons.get(aspect, "").strip()),
                     "justification": reasons.get(aspect),
                 }
             )
-        elif src_type_norm != dst_type_norm:
-            mismatches.append("type")
+        elif src_shape_norm != dst_shape_norm:
+            if "oneOf" in src_meta and "oneOf" in dst_meta:
+                mismatches.append("oneOf")
+            elif "oneOf" in src_meta or "oneOf" in dst_meta:
+                mismatches.extend(["type", "oneOf"])
+            else:
+                mismatches.append("type")
         for attr in ("required", "format", "x-apifit-message", "nullable"):
             if (attr in src_meta) != (attr in dst_meta) or not _same_value(
                 src_meta.get(attr), dst_meta.get(attr)
