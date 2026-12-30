@@ -32,3 +32,6 @@
 
 [Atlas r6.42 R1-R3 cross-repo contracts, evidence qualification, and benchmark report](analysis/atlas-r642-r1-r3-reactor-contracts-evidence-benchmark.md) records fresh `2026-12-29` read-only measurements across `uri2flow`, `uriprocess`, `apifit`, `cotutorial@4eb6fdb`, `validation-attestation`, `uribus@fd789c1` (`206 passed, 8 skipped`), and `uribench`, plus `6/6` R1 2-fixture and `4/4` R2 evidence qualification probes.
 [Machine report](analysis/atlas-r642-r1-r3-reactor-contracts-evidence-benchmark.report.json) pins exact SHAs, wall timings, `uri3` dependency gap (`LIM-DEPENDENCY-005`), host disk observation (`24G`, `99%`), and explicit `null`/`NOT_RUN` unmeasured metrics.
+
+[Dwie wersje kontraktu zgłoszeń](analysis/contract-version-adaptation.md) sprawdza, czy ApiFit bezstratnie przenosi 80 dokumentów między wersjami i ze starych nazw pól.
+[Dane](evidence/contract-version-adaptation.json) podają wynik każdej grupy.
