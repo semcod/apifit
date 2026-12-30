@@ -1,0 +1,78 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-058",
+  "summary": "Measure ApiFit between two real versions of the intake contract",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-058/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/README.md",
+    "docs/analysis/contract-version-adaptation.md",
+    "docs/evidence/contract-version-adaptation.json",
+    "docs/evidence/contract_version_adaptation.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "4de814854ead6b7270420c51830a3479b5447e0a",
+    "targetBranch": "main",
+    "outcome": "A repeatable check of ApiFit on two published versions of one contract.",
+    "nonGoals": [
+      "Changing ApiFit code.",
+      "Interpreting permissions."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 4,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Read contracts and documents from fixed commits and compare round trips strictly.",
+      "components": [
+        {
+          "name": "adaptation-report",
+          "paths": [
+            "docs/analysis/contract-version-adaptation.md",
+            "docs/evidence/contract-version-adaptation.json",
+            "docs/evidence/contract_version_adaptation.py",
+            "docs/README.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Remove the report files."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python docs/evidence/contract_version_adaptation.py --autonomy DIR --planfile DIR --result FILE"
+        ],
+        "evidence": "docs/evidence/contract-version-adaptation.json"
+      }
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+ "schema": "semcod.apifit/contract-version-adaptation/v1",
+ "sources": {
+  "old_contract": "25f729512fe3b0998735a69f5346681700b0b972",
+  "new_contract": "6322818db1dbdfc871f61b9a73f23c10e2deddc6",
+  "documents": "34210bf01ee817d6208b9fba6d043e52a58ed1e8"
+ },
+ "documents": 80,
+ "old_to_new": {
+  "documents": {
+   "invalid_in_source: held": 56,
+   "valid_in_both: held": 1,
+   "valid_in_both: same": 23
+  },
+  "held_although_valid_in_source": {
+   "undeclared_field request/metadata": [
+    "metadata"
+   ]
+  }
+ },
+ "new_to_old": {
+  "documents": {
+   "invalid_in_source: held": 45,
+   "valid_in_both: held": 1,
+   "valid_in_both: same": 23,
+   "valid_only_in_source: held": 11
+  },
+  "held_although_valid_in_source": {
+   "undeclared_field request/metadata": [
+    "metadata"
+   ],
+   "unmapped_field request/consent": [
+    "consent valid",
+    "consent missing",
+    "consent expired",
+    "consent revoked",
+    "consent valid later",
+    "consent past its date",
+    "consent bad date"
+   ],
+   "unmapped_field request/missingInputs": [
+    "missingInputs empty",
+    "missingInputs criteria",
+    "missingInputs scope only",
+    "missingInputs wrong code"
+   ]
+  }
+ },
+ "legacy_names": {
+  "documents": {
+   "equal to the current document": 23,
+   "held": 1
+  },
+  "old_and_new_name_together": [
+   "held",
+   "request_source additionalProperties"
+  ]
+ },
+ "gate_old_to_new": {
+  "decision": "hold_unknown",
+  "grants_authority": false,
+  "differences": [
+   {
+    "aspect": "field:consent",
+    "kind": "target_only",
+    "material": false
+   },
+   {
+    "aspect": "field:goal",
+    "kind": "field_unknown_type",
+    "material": true
+   },
+   {
+    "aspect": "field:missingInputs",
+    "kind": "target_only",
+    "material": false
+   },
+   {
+    "aspect": "field:scope",
+    "kind": "field_unknown_type",
+    "material": true
+   }
+  ]
+ }
+}
