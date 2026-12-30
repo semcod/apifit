@@ -1,0 +1,90 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-059",
+  "summary": "Allow identical property-less open object pass-through in apifit mapping",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-059/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "proto/apifit/mapping.py",
+    "proto/tests/test_opaque_object_mapping.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "788ff7075e8a21c5816f0589878e2f7c64302281",
+    "targetBranch": "main",
+    "outcome": "Allow lossless deep-copied pass-through of property-less open object schemas in proto/apifit/mapping.py strictly when source and target schemas declare identical non-annotation constraints (implementing the ApiFit #59 / Atlas r6.78 recommendation), with fail-closed regression tests in proto/tests/test_opaque_object_mapping.py.",
+    "nonGoals": [
+      "Do not modify compat_gate.py, consent materiality, permissions, or normative checks.",
+      "Do not modify docs/** or stale ticket-058 evidence.",
+      "Do not weaken undeclared_field checks on objects with declared properties or mismatched constraints."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep the conservative identical opaque-object predicate inside proto/apifit/mapping.py using strict_json_equal on non-annotation schema keywords, _json_norm validation, and copy.deepcopy with zero new dependencies.",
+      "components": [
+        {
+          "name": "apifit-mapping",
+          "paths": [
+            "proto/apifit/mapping.py",
+            "proto/tests/test_opaque_object_mapping.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto .venv/bin/python -m pytest -q -p no:cacheprovider proto/tests/test_opaque_object_mapping.py"
+        ],
+        "evidence": "All positive pass-through and negative fail-closed drift/consent/non-finite tests pass."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto .venv/bin/python -m pytest -q -p no:cacheprovider proto/tests"
+        ],
+        "evidence": "Full proto/tests suite passes with 0 failures and 0 skips in test_opaque_object_mapping.py."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "ruff check proto/apifit/mapping.py proto/tests/test_opaque_object_mapping.py",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "ruff clean, GOV-PASS, wellman check 0 errors, adaptation probe reaches 24/24 shared-valid round-trips while keeping 11/11 consent/missingInputs holds."
+      }
+    ]
+  }
+}
