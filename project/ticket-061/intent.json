@@ -1,0 +1,90 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-061",
+  "summary": "Close nested check_snapshot_completeness outputSchema and add recursive closure guard",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-061/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "operations/dockuri.json",
+    "proto/tests/test_dockuri_manifest.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "06549e9b6187e9c99c0f25cb60093068286fc8fc",
+    "targetBranch": "main",
+    "outcome": "Recursively close nested outputSchema definitions in check_snapshot_completeness (findings.items.properties.file_counts, checks.properties.duplication, checks.properties.diagit) without $ref/$defs and add a permanent recursive-closure plus zero-$ref regression test in proto/tests/test_dockuri_manifest.py.",
+    "nonGoals": [
+      "Do not modify runtime behavior of proto/apifit/completeness.py.",
+      "Do not introduce $ref, $recursiveRef, or $dynamicRef in operations/dockuri.json.",
+      "Do not grant execution, review, merge, or acceptance authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Close the three remaining open nested objects in check_snapshot_completeness.outputSchema inline using Draft 2020-12 zero-$ref schemas matching check_duplication_snapshot and check_diagit_audit return shapes, and enforce recursive closure and zero-$ref rules in test_dockuri_manifest.py.",
+      "components": [
+        {
+          "name": "apifit-dockuri-manifest",
+          "paths": [
+            "operations/dockuri.json",
+            "proto/tests/test_dockuri_manifest.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto .venv/bin/python -m pytest -q -p no:cacheprovider proto/tests/test_dockuri_manifest.py proto/tests/test_completeness.py"
+        ],
+        "evidence": "All 6 outputSchemas are recursively closed with zero $ref keys, live completeness results validate, and forged extra nested fields are rejected."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=proto .venv/bin/python -m pytest -q -p no:cacheprovider proto/tests"
+        ],
+        "evidence": "Full proto/tests suite passes."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 wellman check",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh --actor agent"
+        ],
+        "evidence": "0 errors in wellman check and GOV-PASS from governance-check.sh."
+      }
+    ]
+  }
+}

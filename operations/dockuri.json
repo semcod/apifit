@@ -328,7 +328,12 @@
                   "enum": ["incomplete", "unknown"]
                 },
                 "message": {"type": "string"},
-                "file_counts": {"type": "object"}
+                "file_counts": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": ["integer", "number", "string", "boolean", "null"]
+                  }
+                }
               }
             }
           },
@@ -336,8 +341,70 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "duplication": {"type": "object"},
-              "diagit": {"type": "object"},
+              "duplication": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["status", "complete", "files_scanned", "findings"],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": ["complete", "incomplete", "unknown"]
+                  },
+                  "complete": {
+                    "type": "boolean"
+                  },
+                  "files_scanned": {
+                    "type": ["integer", "null"],
+                    "minimum": 0
+                  },
+                  "findings": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["code", "severity", "message"],
+                      "properties": {
+                        "code": {"type": "string"},
+                        "severity": {
+                          "type": "string",
+                          "enum": ["incomplete", "unknown"]
+                        },
+                        "message": {"type": "string"}
+                      }
+                    }
+                  }
+                }
+              },
+              "diagit": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["status", "complete", "findings"],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": ["complete", "incomplete", "unknown"]
+                  },
+                  "complete": {
+                    "type": "boolean"
+                  },
+                  "findings": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["code", "severity", "message"],
+                      "properties": {
+                        "code": {"type": "string"},
+                        "severity": {
+                          "type": "string",
+                          "enum": ["incomplete", "unknown"]
+                        },
+                        "message": {"type": "string"}
+                      }
+                    }
+                  }
+                }
+              },
               "file_counts": {
                 "type": "object",
                 "additionalProperties": false,
