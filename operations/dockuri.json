@@ -10,15 +10,37 @@
       "name": "validate_frontend_manifest",
       "uri": "proc://semcod-apifit/validate-frontend-manifest/v1",
       "desc": "Validate a URIFront / multi-org frontend API contract manifest without network I/O or execution authority.",
-      "effects": ["pure"],
+      "effects": [
+        "pure"
+      ],
       "runtimeRef": "proto/apifit/frontend_contract.py:validate_frontend_manifest",
-      "tags": ["apifit", "urifront", "frontend", "validate"],
+      "tags": [
+        "apifit",
+        "urifront",
+        "frontend",
+        "validate"
+      ],
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["manifest"],
+        "required": [
+          "manifest"
+        ],
         "properties": {
-          "manifest": {"type": "object"}
+          "manifest": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "integer",
+                "boolean",
+                "null",
+                "array",
+                "object"
+              ]
+            }
+          }
         }
       },
       "outputSchema": {
@@ -40,33 +62,65 @@
           "production_gate"
         ],
         "properties": {
-          "schema": {"const": "semcod.apifit.frontend-contract/v1"},
-          "valid": {"const": true},
-          "app_id": {"type": "string", "minLength": 1},
-          "version": {"type": "string", "minLength": 1},
+          "schema": {
+            "const": "semcod.apifit.frontend-contract/v1"
+          },
+          "valid": {
+            "const": true
+          },
+          "app_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
           "render_mode": {
             "type": "string",
-            "enum": ["html", "svg_document", "svg_image"]
+            "enum": [
+              "html",
+              "svg_document",
+              "svg_image"
+            ]
           },
           "locales": {
             "type": "array",
             "minItems": 1,
-            "items": {"type": "string", "minLength": 1}
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
           },
           "themes": {
             "type": "array",
             "minItems": 1,
-            "items": {"type": "string", "minLength": 1}
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
           },
-          "adapter_count": {"type": "integer", "minimum": 1},
-          "view_count": {"type": "integer", "minimum": 1},
+          "adapter_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "view_count": {
+            "type": "integer",
+            "minimum": 1
+          },
           "manifest_digest": {
             "type": "string",
             "pattern": "^sha256:[0-9a-f]{64}$"
           },
-          "execution_authority": {"const": false},
-          "acceptance_granted": {"const": false},
-          "production_gate": {"const": "HOLD"}
+          "execution_authority": {
+            "const": false
+          },
+          "acceptance_granted": {
+            "const": false
+          },
+          "production_gate": {
+            "const": "HOLD"
+          }
         }
       }
     },
@@ -75,17 +129,55 @@
       "name": "verify_frontend_fixture",
       "uri": "proc://semcod-apifit/verify-frontend-fixture/v1",
       "desc": "Verify a synthetic frontend fixture against a URIFront API contract manifest read-only.",
-      "effects": ["pure"],
+      "effects": [
+        "pure"
+      ],
       "runtimeRef": "proto/apifit/frontend_contract.py:verify_frontend_fixture",
-      "tags": ["apifit", "urifront", "frontend", "verify"],
+      "tags": [
+        "apifit",
+        "urifront",
+        "frontend",
+        "verify"
+      ],
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["manifest", "fixture"],
+        "required": [
+          "manifest",
+          "fixture"
+        ],
         "properties": {
-          "manifest": {"type": "object"},
-          "fixture": {"type": "object"},
-          "data_classification": {"type": "string"}
+          "manifest": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "integer",
+                "boolean",
+                "null",
+                "array",
+                "object"
+              ]
+            }
+          },
+          "fixture": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "integer",
+                "boolean",
+                "null",
+                "array",
+                "object"
+              ]
+            }
+          },
+          "data_classification": {
+            "type": "string"
+          }
         }
       },
       "outputSchema": {
@@ -110,34 +202,89 @@
           "production_gate"
         ],
         "properties": {
-          "schema": {"const": "semcod.apifit.frontend-fixture-result/v1"},
+          "schema": {
+            "const": "semcod.apifit.frontend-fixture-result/v1"
+          },
           "status": {
             "type": "string",
-            "enum": ["verified", "rejected"]
+            "enum": [
+              "verified",
+              "rejected"
+            ]
           },
-          "valid": {"type": "boolean"},
-          "reason": {"type": ["string", "null"]},
-          "where": {"type": "string"},
-          "view_id": {"type": ["string", "null"]},
-          "adapter_id": {"type": ["string", "null"]},
+          "valid": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "where": {
+            "type": "string"
+          },
+          "view_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "adapter_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "operation_kind": {
-            "type": ["string", "null"],
-            "enum": ["read", "command", null]
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "read",
+              "command",
+              null
+            ]
           },
-          "state": {"type": ["string", "null"]},
-          "locale": {"type": ["string", "null"]},
-          "theme": {"type": ["string", "null"]},
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "locale": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "theme": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "manifest_digest": {
             "type": "string",
             "pattern": "^sha256:[0-9a-f]{64}$"
           },
           "fixture_digest": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "^sha256:[0-9a-f]{64}$"
           },
-          "execution_authority": {"const": false},
-          "acceptance_granted": {"const": false},
-          "production_gate": {"const": "HOLD"}
+          "execution_authority": {
+            "const": false
+          },
+          "acceptance_granted": {
+            "const": false
+          },
+          "production_gate": {
+            "const": "HOLD"
+          }
         }
       }
     },
@@ -146,18 +293,71 @@
       "name": "compare_contracts",
       "uri": "proc://semcod-apifit/compare-contracts/v1",
       "desc": "Compare source and target API contracts for field, unit, error, and effect compatibility without granting authority.",
-      "effects": ["pure"],
+      "effects": [
+        "pure"
+      ],
       "runtimeRef": "proto/apifit/field_compare.py:compare_contracts",
-      "tags": ["apifit", "ap-01", "compare"],
+      "tags": [
+        "apifit",
+        "ap-01",
+        "compare"
+      ],
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["source", "target"],
+        "required": [
+          "source",
+          "target"
+        ],
         "properties": {
-          "source": {"type": "object"},
-          "target": {"type": "object"},
-          "justifications": {"type": ["object", "null"]},
-          "require_envelope": {"type": "boolean"}
+          "source": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "integer",
+                "boolean",
+                "null",
+                "array",
+                "object"
+              ]
+            }
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "integer",
+                "boolean",
+                "null",
+                "array",
+                "object"
+              ]
+            }
+          },
+          "justifications": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "integer",
+                "boolean",
+                "null",
+                "array",
+                "object"
+              ]
+            }
+          },
+          "require_envelope": {
+            "type": "boolean"
+          }
         }
       },
       "outputSchema": {
@@ -177,18 +377,33 @@
           },
           "decision": {
             "type": "string",
-            "enum": ["mapped", "review_required", "unknown", "no_fit"]
+            "enum": [
+              "mapped",
+              "review_required",
+              "unknown",
+              "no_fit"
+            ]
           },
           "mappings": {
             "type": "array",
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["from", "to", "key"],
+              "required": [
+                "from",
+                "to",
+                "key"
+              ],
               "properties": {
-                "from": {"type": "string"},
-                "to": {"type": "string"},
-                "key": {"type": "string"}
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -197,16 +412,37 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["aspect", "kind", "material", "justified", "justification"],
+              "required": [
+                "aspect",
+                "kind",
+                "material",
+                "justified",
+                "justification"
+              ],
               "properties": {
-                "aspect": {"type": "string"},
-                "kind": {"type": "string"},
-                "material": {"type": "boolean"},
-                "justified": {"type": "boolean"},
-                "justification": {"type": ["string", "null"]},
+                "aspect": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "material": {
+                  "type": "boolean"
+                },
+                "justified": {
+                  "type": "boolean"
+                },
+                "justification": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "attributes": {
                   "type": "array",
-                  "items": {"type": "string"}
+                  "items": {
+                    "type": "string"
+                  }
                 },
                 "source": {},
                 "target": {}
@@ -228,31 +464,64 @@
       "name": "check_duplication_snapshot",
       "uri": "proc://semcod-apifit/check-duplication-snapshot/v1",
       "desc": "Validate a duplication analysis snapshot for completeness and invariants read-only.",
-      "effects": ["pure"],
+      "effects": [
+        "pure"
+      ],
       "runtimeRef": "proto/apifit/completeness.py:check_duplication_snapshot",
-      "tags": ["apifit", "completeness", "duplication"],
+      "tags": [
+        "apifit",
+        "completeness",
+        "duplication"
+      ],
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["snapshot"],
+        "required": [
+          "snapshot"
+        ],
         "properties": {
-          "snapshot": {"type": "object"}
+          "snapshot": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "integer",
+                "boolean",
+                "null",
+                "array",
+                "object"
+              ]
+            }
+          }
         }
       },
       "outputSchema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["status", "complete", "files_scanned", "findings"],
+        "required": [
+          "status",
+          "complete",
+          "files_scanned",
+          "findings"
+        ],
         "properties": {
           "status": {
             "type": "string",
-            "enum": ["complete", "incomplete", "unknown"]
+            "enum": [
+              "complete",
+              "incomplete",
+              "unknown"
+            ]
           },
           "complete": {
             "type": "boolean"
           },
           "files_scanned": {
-            "type": ["integer", "null"],
+            "type": [
+              "integer",
+              "null"
+            ],
             "minimum": 0
           },
           "findings": {
@@ -260,14 +529,25 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["code", "severity", "message"],
+              "required": [
+                "code",
+                "severity",
+                "message"
+              ],
               "properties": {
-                "code": {"type": "string"},
+                "code": {
+                  "type": "string"
+                },
                 "severity": {
                   "type": "string",
-                  "enum": ["incomplete", "unknown"]
+                  "enum": [
+                    "incomplete",
+                    "unknown"
+                  ]
                 },
-                "message": {"type": "string"}
+                "message": {
+                  "type": "string"
+                }
               }
             }
           }
@@ -279,17 +559,125 @@
       "name": "check_snapshot_completeness",
       "uri": "proc://semcod-apifit/check-snapshot-completeness/v1",
       "desc": "Evaluate combined completeness across optional duplication, diagit, and file-count snapshots read-only.",
-      "effects": ["pure"],
+      "effects": [
+        "pure"
+      ],
       "runtimeRef": "proto/apifit/completeness.py:check_snapshot_completeness",
-      "tags": ["apifit", "completeness", "readback"],
+      "tags": [
+        "apifit",
+        "completeness",
+        "readback"
+      ],
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "required": [],
         "properties": {
-          "duplication": {},
-          "diagit": {},
-          "file_counts": {"type": ["object", "null"]}
+          "duplication": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number",
+                  "integer",
+                  "boolean",
+                  "null"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": [
+                      "string",
+                      "number",
+                      "integer",
+                      "boolean",
+                      "null",
+                      "array",
+                      "object"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "number",
+                    "integer",
+                    "boolean",
+                    "null",
+                    "array",
+                    "object"
+                  ]
+                }
+              }
+            ]
+          },
+          "diagit": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number",
+                  "integer",
+                  "boolean",
+                  "null"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": [
+                      "string",
+                      "number",
+                      "integer",
+                      "boolean",
+                      "null",
+                      "array",
+                      "object"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "number",
+                    "integer",
+                    "boolean",
+                    "null",
+                    "array",
+                    "object"
+                  ]
+                }
+              }
+            ]
+          },
+          "file_counts": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "integer",
+                "boolean",
+                "null",
+                "array",
+                "object"
+              ]
+            }
+          }
         }
       },
       "outputSchema": {
@@ -310,7 +698,11 @@
           },
           "decision": {
             "type": "string",
-            "enum": ["complete", "incomplete", "unknown"]
+            "enum": [
+              "complete",
+              "incomplete",
+              "unknown"
+            ]
           },
           "complete": {
             "type": "boolean"
@@ -320,18 +712,35 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["code", "severity", "message"],
+              "required": [
+                "code",
+                "severity",
+                "message"
+              ],
               "properties": {
-                "code": {"type": "string"},
+                "code": {
+                  "type": "string"
+                },
                 "severity": {
                   "type": "string",
-                  "enum": ["incomplete", "unknown"]
+                  "enum": [
+                    "incomplete",
+                    "unknown"
+                  ]
                 },
-                "message": {"type": "string"},
+                "message": {
+                  "type": "string"
+                },
                 "file_counts": {
                   "type": "object",
                   "additionalProperties": {
-                    "type": ["integer", "number", "string", "boolean", "null"]
+                    "type": [
+                      "integer",
+                      "number",
+                      "string",
+                      "boolean",
+                      "null"
+                    ]
                   }
                 }
               }
@@ -344,17 +753,29 @@
               "duplication": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["status", "complete", "files_scanned", "findings"],
+                "required": [
+                  "status",
+                  "complete",
+                  "files_scanned",
+                  "findings"
+                ],
                 "properties": {
                   "status": {
                     "type": "string",
-                    "enum": ["complete", "incomplete", "unknown"]
+                    "enum": [
+                      "complete",
+                      "incomplete",
+                      "unknown"
+                    ]
                   },
                   "complete": {
                     "type": "boolean"
                   },
                   "files_scanned": {
-                    "type": ["integer", "null"],
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
                     "minimum": 0
                   },
                   "findings": {
@@ -362,14 +783,25 @@
                     "items": {
                       "type": "object",
                       "additionalProperties": false,
-                      "required": ["code", "severity", "message"],
+                      "required": [
+                        "code",
+                        "severity",
+                        "message"
+                      ],
                       "properties": {
-                        "code": {"type": "string"},
+                        "code": {
+                          "type": "string"
+                        },
                         "severity": {
                           "type": "string",
-                          "enum": ["incomplete", "unknown"]
+                          "enum": [
+                            "incomplete",
+                            "unknown"
+                          ]
                         },
-                        "message": {"type": "string"}
+                        "message": {
+                          "type": "string"
+                        }
                       }
                     }
                   }
@@ -378,11 +810,19 @@
               "diagit": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["status", "complete", "findings"],
+                "required": [
+                  "status",
+                  "complete",
+                  "findings"
+                ],
                 "properties": {
                   "status": {
                     "type": "string",
-                    "enum": ["complete", "incomplete", "unknown"]
+                    "enum": [
+                      "complete",
+                      "incomplete",
+                      "unknown"
+                    ]
                   },
                   "complete": {
                     "type": "boolean"
@@ -392,14 +832,25 @@
                     "items": {
                       "type": "object",
                       "additionalProperties": false,
-                      "required": ["code", "severity", "message"],
+                      "required": [
+                        "code",
+                        "severity",
+                        "message"
+                      ],
                       "properties": {
-                        "code": {"type": "string"},
+                        "code": {
+                          "type": "string"
+                        },
                         "severity": {
                           "type": "string",
-                          "enum": ["incomplete", "unknown"]
+                          "enum": [
+                            "incomplete",
+                            "unknown"
+                          ]
                         },
-                        "message": {"type": "string"}
+                        "message": {
+                          "type": "string"
+                        }
                       }
                     }
                   }
@@ -408,13 +859,22 @@
               "file_counts": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["status", "complete"],
+                "required": [
+                  "status",
+                  "complete"
+                ],
                 "properties": {
                   "status": {
                     "type": "string",
-                    "enum": ["complete", "incomplete", "unknown"]
+                    "enum": [
+                      "complete",
+                      "incomplete",
+                      "unknown"
+                    ]
                   },
-                  "complete": {"type": "boolean"}
+                  "complete": {
+                    "type": "boolean"
+                  }
                 }
               }
             }
@@ -433,17 +893,54 @@
       "name": "evaluate_compat_gate",
       "uri": "proc://semcod-apifit/evaluate-compat-gate/v1",
       "desc": "Evaluate pinned producer and consumer contract bundles pre-merge and return a fail-closed regression matrix without granting authority.",
-      "effects": ["pure"],
+      "effects": [
+        "pure"
+      ],
       "runtimeRef": "proto/apifit/compat_gate.py:evaluate_compat_gate",
-      "tags": ["apifit", "compat-gate", "premerge"],
+      "tags": [
+        "apifit",
+        "compat-gate",
+        "premerge"
+      ],
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["producer", "consumer"],
+        "required": [
+          "producer",
+          "consumer"
+        ],
         "properties": {
-          "producer": {"type": "object"},
-          "consumer": {"type": "object"},
-          "require_envelope": {"type": "boolean"}
+          "producer": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "integer",
+                "boolean",
+                "null",
+                "array",
+                "object"
+              ]
+            }
+          },
+          "consumer": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "integer",
+                "boolean",
+                "null",
+                "array",
+                "object"
+              ]
+            }
+          },
+          "require_envelope": {
+            "type": "boolean"
+          }
         }
       },
       "outputSchema": {
@@ -468,31 +965,71 @@
           },
           "gate_decision": {
             "type": "string",
-            "enum": ["pass", "block", "hold_unknown"]
+            "enum": [
+              "pass",
+              "block",
+              "hold_unknown"
+            ]
           },
           "producer": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["repository", "revision", "contract_count"],
+            "required": [
+              "repository",
+              "revision",
+              "contract_count"
+            ],
             "properties": {
-              "repository": {"type": ["string", "null"]},
-              "revision": {"type": ["string", "null"]},
-              "contract_count": {"type": "integer", "minimum": 0}
+              "repository": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "revision": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "contract_count": {
+                "type": "integer",
+                "minimum": 0
+              }
             }
           },
           "consumer": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["repository", "revision", "contract_count"],
+            "required": [
+              "repository",
+              "revision",
+              "contract_count"
+            ],
             "properties": {
-              "repository": {"type": ["string", "null"]},
-              "revision": {"type": ["string", "null"]},
-              "contract_count": {"type": "integer", "minimum": 0}
+              "repository": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "revision": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "contract_count": {
+                "type": "integer",
+                "minimum": 0
+              }
             }
           },
           "findings": {
             "type": "array",
-            "items": {"type": "string"}
+            "items": {
+              "type": "string"
+            }
           },
           "summary": {
             "type": "object",
@@ -506,12 +1043,30 @@
               "mismatches_caught"
             ],
             "properties": {
-              "total": {"type": "integer", "minimum": 0},
-              "mapped": {"type": "integer", "minimum": 0},
-              "no_fit": {"type": "integer", "minimum": 0},
-              "unknown": {"type": "integer", "minimum": 0},
-              "review_required": {"type": "integer", "minimum": 0},
-              "mismatches_caught": {"type": "integer", "minimum": 0}
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mapped": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "no_fit": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unknown": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "review_required": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mismatches_caught": {
+                "type": "integer",
+                "minimum": 0
+              }
             }
           },
           "matrix": {
@@ -529,42 +1084,89 @@
                 "auto_apply_allowed"
               ],
               "properties": {
-                "contract_id": {"type": "string"},
+                "contract_id": {
+                  "type": "string"
+                },
                 "decision": {
                   "type": "string",
-                  "enum": ["mapped", "review_required", "unknown", "no_fit"]
+                  "enum": [
+                    "mapped",
+                    "review_required",
+                    "unknown",
+                    "no_fit"
+                  ]
                 },
-                "reason": {"type": ["string", "null"]},
-                "difference_count": {"type": "integer", "minimum": 0},
-                "unjustified_material_count": {"type": "integer", "minimum": 0},
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "difference_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "unjustified_material_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
                 "differences": {
                   "type": "array",
                   "items": {
                     "type": "object",
                     "additionalProperties": false,
-                    "required": ["aspect", "kind", "material", "justified", "justification"],
+                    "required": [
+                      "aspect",
+                      "kind",
+                      "material",
+                      "justified",
+                      "justification"
+                    ],
                     "properties": {
-                      "aspect": {"type": "string"},
-                      "kind": {"type": "string"},
-                      "material": {"type": "boolean"},
-                      "justified": {"type": "boolean"},
-                      "justification": {"type": ["string", "null"]},
+                      "aspect": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string"
+                      },
+                      "material": {
+                        "type": "boolean"
+                      },
+                      "justified": {
+                        "type": "boolean"
+                      },
+                      "justification": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
                       "attributes": {
                         "type": "array",
-                        "items": {"type": "string"}
+                        "items": {
+                          "type": "string"
+                        }
                       },
                       "source": {},
                       "target": {}
                     }
                   }
                 },
-                "auto_apply_allowed": {"const": false}
+                "auto_apply_allowed": {
+                  "const": false
+                }
               }
             }
           },
-          "auto_apply_allowed": {"const": false},
-          "grants_authority": {"const": false},
-          "advisory_only": {"const": true},
+          "auto_apply_allowed": {
+            "const": false
+          },
+          "grants_authority": {
+            "const": false
+          },
+          "advisory_only": {
+            "const": true
+          },
           "report_digest": {
             "type": "string",
             "pattern": "^sha256:[0-9a-f]{64}$"
