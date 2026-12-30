@@ -192,10 +192,42 @@ class ApifitDockuriManifestTests(unittest.TestCase):
         self.assertEqual(complete["decision"], "complete")
         self.assertEqual(list(snap_validator.iter_errors(complete)), [])
 
+        invalid_counts = check_snapshot_completeness(
+            file_counts={"a": True, "b": "bad", "c": None}
+        )
+        self.assertEqual(invalid_counts["decision"], "unknown")
+        self.assertEqual(list(snap_validator.iter_errors(invalid_counts)), [])
+
         for forged in (
             {**complete, "grants_execution_authority": True},
             {**complete, "auto_apply_allowed": True},
             {**complete, "extra_field": "unexpected"},
+            {
+                **complete,
+                "checks": {
+                    **complete["checks"],
+                    "duplication": {**complete["checks"]["duplication"], "extra": True},
+                },
+            },
+            {
+                **complete,
+                "checks": {
+                    **complete["checks"],
+                    "diagit": {**complete["checks"]["diagit"], "extra": True},
+                },
+            },
+            {
+                **incomplete,
+                "checks": {
+                    **incomplete["checks"],
+                    "duplication": {
+                        **incomplete["checks"]["duplication"],
+                        "findings": [
+                            {**incomplete["checks"]["duplication"]["findings"][0], "extra": True}
+                        ],
+                    },
+                },
+            },
         ):
             self.assertFalse(snap_validator.is_valid(forged))
 
@@ -371,6 +403,48 @@ class ApifitDockuriManifestTests(unittest.TestCase):
             {**res_pass, "extra_field": "unexpected"},
         ):
             self.assertFalse(validator.is_valid(forged))
+
+    def test_all_output_schemas_are_recursively_closed(self) -> None:
+        manifest = _load_strict(MANIFEST_PATH)
+        issues: list[str] = []
+        forbidden_ref_keys = ("$ref", "$recursiveRef", "$dynamicRef")
+
+        def _scan(schema: object, path: str) -> None:
+            if not isinstance(schema, dict):
+                return
+            for ref_key in forbidden_ref_keys:
+                if ref_key in schema:
+                    issues.append(f"{path}: forbidden {ref_key} for CoTutorial repo-registry compatibility")
+            raw_type = schema.get("type")
+            if isinstance(raw_type, list):
+                types = [t for t in raw_type if isinstance(t, str)]
+            elif isinstance(raw_type, str):
+                types = [raw_type]
+            else:
+                types = []
+            if "object" in types:
+                additional = schema.get("additionalProperties")
+                typed_map = isinstance(additional, dict) and bool(additional.get("type"))
+                if additional is not False and not typed_map:
+                    issues.append(f"{path}: open object additionalProperties={additional!r}")
+                for prop_name, prop_schema in (schema.get("properties") or {}).items():
+                    _scan(prop_schema, f"{path}.properties.{prop_name}")
+                if isinstance(additional, dict):
+                    _scan(additional, f"{path}.additionalProperties")
+            if "array" in types:
+                items = schema.get("items")
+                if not isinstance(items, dict):
+                    issues.append(f"{path}: array missing items schema")
+                else:
+                    _scan(items, f"{path}.items")
+            for branch_key in ("anyOf", "oneOf", "allOf"):
+                for idx, branch in enumerate(schema.get(branch_key) or []):
+                    _scan(branch, f"{path}.{branch_key}[{idx}]")
+
+        for op in manifest["operations"]:
+            _scan(op["outputSchema"], f"{op['id']}.outputSchema")
+
+        self.assertEqual(issues, [])
 
 
 if __name__ == "__main__":
