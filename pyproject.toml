@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,8 @@ name = "apifit"
 version = "0.4.1"
 description = "Match API operations and adapt JSON messages across OpenAPI, MCP and WellManifest"
 readme = "docs/information/apifit.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = ["jsonschema>=4.21,<5", "rfc3339-validator>=0.1.4,<1"]
 classifiers = ["Development Status :: 3 - Alpha", "Programming Language :: Python :: 3"]
