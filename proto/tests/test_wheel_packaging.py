@@ -2,14 +2,11 @@
 
 from __future__ import annotations
 
-import importlib.util
 from pathlib import Path
 import subprocess
 import sys
 import tomllib
 import zipfile
-
-import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 REQUIRED_WHEEL_MODULES = (
@@ -29,11 +26,6 @@ def test_version_and_setuptools_layout_declare_required_modules() -> None:
 
 
 def test_built_wheel_contains_read_choice_and_uribus(tmp_path: Path) -> None:
-    if (
-        importlib.util.find_spec("setuptools") is None
-        or importlib.util.find_spec("setuptools.build_meta") is None
-    ):
-        pytest.skip("setuptools.build_meta is not installed in this environment")
     result_file = tmp_path / "wheel-name.txt"
     script = (
         "import pathlib, setuptools.build_meta as bm; "

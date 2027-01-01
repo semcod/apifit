@@ -67,9 +67,9 @@
       {
         "criterion": "AC-01",
         "commands": [
-          "PYTHONPATH=proto .venv/bin/python -m pytest -p no:wellmanifest_governance -o addopts=\"\" proto/tests/test_wheel_packaging.py -v"
+          "PYTHONPATH=proto python -m pytest -p no:wellmanifest_governance -o addopts=\"\" proto/tests/test_wheel_packaging.py -v"
         ],
-        "evidence": "1 passed, 1 skipped in minimal .venv; 2 passed in setuptools-equipped venv building real wheel."
+        "evidence": "2 passed building a real wheel with setuptools.build_meta and verifying apifit/read_choice.py and apifit/uribus.py are included."
       },
       {
         "criterion": "AC-02",
