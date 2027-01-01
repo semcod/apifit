@@ -31,8 +31,8 @@
       "Do not publish to PyPI or modify any external venv.",
       "Do not change runtime API behavior."
     ],
-    "complexity": "XS",
-    "estimatedMinutes": 10,
+    "complexity": "S",
+    "estimatedMinutes": 20,
     "budgets": {
       "maxImplementationFiles": 3,
       "maxAffectedComponents": 1,
