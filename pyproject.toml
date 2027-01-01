@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "apifit"
-version = "0.4.1"
+version = "0.4.2"
 description = "Match API operations and adapt JSON messages across OpenAPI, MCP and WellManifest"
 readme = "docs/information/apifit.md"
 license = "Apache-2.0"
