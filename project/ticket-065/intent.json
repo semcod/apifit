@@ -1,0 +1,83 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-065",
+  "summary": "Bump apifit to 0.4.2 and add wheel packaging smoke test for read_choice and uribus",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-065/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "VERSION",
+    "proto/tests/test_wheel_packaging.py",
+    "pyproject.toml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "c695904007b560e114fe35147a4a780f51cb64d0",
+    "targetBranch": "main",
+    "outcome": "Bump apifit version from 0.4.1 to 0.4.2 in VERSION and pyproject.toml and add a wheel packaging smoke test verifying apifit/read_choice.py and apifit/uribus.py are packaged.",
+    "nonGoals": [
+      "Do not publish to PyPI or modify any external venv.",
+      "Do not change runtime API behavior."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 3,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep existing proto/apifit setuptools layout, bump patch version to distinguish builds containing read_choice and uribus from older 0.4.1 wheels, and add a self-contained wheel smoke test.",
+      "components": [
+        {
+          "name": "apifit-packaging",
+          "paths": [
+            "VERSION",
+            "pyproject.toml",
+            "proto/tests/test_wheel_packaging.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=proto python -m pytest -p no:wellmanifest_governance -o addopts=\"\" proto/tests/test_wheel_packaging.py -v"
+        ],
+        "evidence": "2 passed building a real wheel with setuptools.build_meta and verifying apifit/read_choice.py and apifit/uribus.py are included."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "./project/governance-check.sh"
+        ],
+        "evidence": "GOV-PASS with zero errors."
+      }
+    ]
+  }
+}
